@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبرني - مسابقة ثقافية</title>
+  <!-- مكتبة Tailwind CSS للتنسيق السريع والمتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- مكتبة Tone.js للمؤثرات الصوتية دون الحاجة لملفات خارجية -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    /* فرض خط Calibri واللون الأسود للنصوص الأساسية حسب الطلب */
+    * {
+      font-family: 'Calibri', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #F7F3EE;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: radial-gradient(#E8DFD3 1px, transparent 1px);
+      background-size: 24px 24px;
+      text-align: right;
+    }
+
+    /* لوحة الألوان الدافئة المستوحاة من الصورة المرفقة */
+    :root {
+      --bg-cream: #F7F3EE;
+      --emerald-dark: #314E47;
+      --sage-btn: #618982;
+      --burnt-orange: #D96B27;
+      --pastel-sand: #F3E5AB;
+      --pastel-peach: #F7D3BA;
+      --pastel-sky: #CBE4E9;
+      --pastel-lavender: #DDD6F3;
+      --card-white: #FFFDF9;
+    }
+
+    /* تأثيرات البطاقات والأزرار */
+    .warm-card {
+      background-color: var(--card-white);
+      border: 2px solid #E6DDD0;
+      box-shadow: 0 10px 25px -5px rgba(49, 78, 71, 0.08), 0 8px 10px -6px rgba(49, 78, 71, 0.04);
+    }
+
+    .btn-primary {
+      background-color: var(--emerald-dark);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #243B35;
+      transform: translateY(-2px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sage {
+      background-color: var(--sage-btn);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .btn-sage:hover {
+      background-color: #4F726C;
+      transform: translateY(-2px);
+    }
+
+    .btn-orange {
+      background-color: var(--burnt-orange);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .btn-orange:hover {
+      background-color: #BF5A1C;
+      transform: translateY(-2px);
+    }
+
+    /* ألوان الباستيل لبطاقات الاختيار */
+    .pastel-sand { background-color: var(--pastel-sand); }
+    .pastel-peach { background-color: var(--pastel-peach); }
+    .pastel-sky { background-color: var(--pastel-sky); }
+    .pastel-lavender { background-color: var(--pastel-lavender); }
+
+    .level-selected {
+      outline: 4px solid var(--burnt-orange);
+      transform: scale(1.03);
+      box-shadow: 0 12px 20px rgba(217, 107, 39, 0.2);
+    }
+
+    /* شعار اللعبة المميز في الصفحة الافتتاحية */
+    .brand-logo-box {
+      background: linear-gradient(145deg, #FFFDF9 0%, #F7EFE4 100%);
+      border: 3px solid #314E47;
+      box-shadow: 0 18px 40px -10px rgba(49, 78, 71, 0.16), inset 0 0 0 4px #F3E5AB;
+    }
+
+    .brand-title-text {
+      color: #000000;
+      letter-spacing: -0.5px;
+      text-shadow: 2px 2px 0px #F7D3BA;
+    }
+
+    .brand-accent-bar {
+      background: linear-gradient(90deg, #D96B27, #618982, #314E47);
+    }
+
+    /* حركات تفاعلية لفقاعات اللاعبين */
+    @keyframes popScore {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .score-pop {
+      animation: popScore 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* حركة التتويج والتكبير */
+    @keyframes crownPulse {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+    .spotlight-badge-anim {
+      animation: crownPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes winnerScaleIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .winner-card-grow {
+      animation: winnerScaleIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* شريط المؤقت */
+    .timer-bar-fill {
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    /* كانفاس القصاصات الاحتفالية */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* حقوق الملكية الثابتة أسفل اليسار */
+    .copyright-badge {
+      position: fixed;
+      bottom: 12px;
+      left: 16px;
+      z-index: 60;
+      background-color: rgba(255, 253, 249, 0.95);
+      border: 1.5px solid #D9CFC1;
+      color: #000000;
+      padding: 5px 16px;
+      border-radius: 9999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen text-black select-none">
+
+  <!-- كانفاس الاحتفال بالفائز -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- صندوق التنبيهات المخصص (بديل alert) -->
+  <div id="toast-box" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div class="bg-[#314E47] text-white px-6 py-3 rounded-2xl shadow-xl border-2 border-[#D96B27] text-lg font-bold flex items-center gap-3">
+      <span id="toast-message">تنبيه</span>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="w-full max-w-6xl mx-auto pt-4 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 z-10">
+    <button type="button" onclick="goToWelcomeScreen()" class="flex items-center gap-3 text-right cursor-pointer group">
+      <div class="w-11 h-11 rounded-2xl bg-[#314E47] flex items-center justify-center text-white text-xl font-bold shadow-md border-2 border-[#D96B27] group-hover:scale-105 transition">
+        خ
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-black leading-tight">اختبرني</h1>
+        <p class="text-xs sm:text-sm text-black font-semibold opacity-75">مسابقة معرفية تفاعلية</p>
+      </div>
+    </button>
+
+    <!-- أزرار التحكم السريعة أثناء اللعب -->
+    <div id="game-header-controls" class="hidden flex items-center gap-2 sm:gap-3">
+      <div class="bg-white border-2 border-[#E6DDD0] px-4 py-2 rounded-2xl text-base sm:text-lg font-bold text-black shadow-sm">
+        السؤال: <span id="question-counter" class="text-[#D96B27]">1</span>
+        <span class="text-sm opacity-75"> (المتبقي: <span id="remaining-counter">0</span>)</span>
+      </div>
+      <button type="button" onclick="toggleSound()" id="sound-btn" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-[#E6DDD0] hover:bg-[#F3E5AB] text-black font-bold text-base shadow-sm transition cursor-pointer">
+        الصوت: مفعل
+      </button>
+      <button type="button" onclick="endGameAndCrown()" class="btn-orange px-4 py-2.5 rounded-2xl text-base sm:text-lg font-bold shadow-md cursor-pointer">
+        إنهاء وتتويج الفائز
+      </button>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow flex flex-col justify-center z-10">
+
+    <!-- ================= 0. الصفحة الافتتاحية الأولى (شعار اللعبة + زر ابدأ) ================= -->
+    <section id="welcome-screen" class="flex flex-col items-center justify-center w-full py-6">
+      <div class="brand-logo-box rounded-[2.25rem] px-8 py-12 sm:px-16 sm:py-16 max-w-2xl w-full text-center flex flex-col items-center">
+        <div class="inline-block px-5 py-1.5 rounded-full bg-[#F7D3BA] border border-[#D96B27] text-black font-bold text-base sm:text-lg mb-5">
+          التحدي الثقافي الجماعي
+        </div>
+
+        <div class="relative inline-flex flex-col items-center justify-center px-8 py-5 rounded-3xl bg-white border-2 border-[#E6DDD0] shadow-inner mb-5">
+          <span class="brand-title-text text-6xl sm:text-8xl font-bold leading-none select-none">
+            اختبرني
+          </span>
+          <div class="brand-accent-bar h-2 w-36 sm:w-48 rounded-full mt-4"></div>
+        </div>
+
+        <p class="text-lg sm:text-xl font-bold text-black opacity-80 max-w-md mb-9 leading-relaxed">
+          اختبر معلوماتك وتنافس مع أصدقائك في جولات سريعة وممتعة
+        </p>
+
+        <button type="button" onclick="openSetupScreen()" class="btn-primary px-14 py-4 rounded-2xl text-2xl sm:text-3xl font-bold shadow-xl cursor-pointer">
+          ابدأ
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 1. واجهة إعداد اللعبة ================= -->
+    <section id="setup-screen" class="hidden warm-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto w-full">
+      <!-- اختيار مستوى الأسئلة -->
+      <div class="mb-7">
+        <label class="block text-xl font-bold text-black mb-3">1. اختر نوع الأسئلة أو المستوى:</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="level-selector">
+          <button type="button" onclick="selectLevel('الكل', this)" class="level-btn level-selected pastel-sand p-4 rounded-2xl border-2 border-[#D9C782] text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <span class="text-xl font-bold text-black">عشوائي</span>
+            <span class="text-sm font-semibold text-black opacity-80">جميع المستويات (663)</span>
+          </button>
+
+          <button type="button" onclick="selectLevel('سهل', this)" class="level-btn pastel-sky p-4 rounded-2xl border-2 border-[#A6CDD4] text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <span class="text-xl font-bold text-black">سهل</span>
+            <span class="text-sm font-semibold text-black opacity-80">376 سؤال</span>
+          </button>
+
+          <button type="button" onclick="selectLevel('متوسط', this)" class="level-btn pastel-peach p-4 rounded-2xl border-2 border-[#E2B496] text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <span class="text-xl font-bold text-black">متوسط</span>
+            <span class="text-sm font-semibold text-black opacity-80">268 سؤال</span>
+          </button>
+
+          <button type="button" onclick="selectLevel('صعب', this)" class="level-btn pastel-lavender p-4 rounded-2xl border-2 border-[#BEB3E0] text-center cursor-pointer transition flex flex-col items-center justify-center gap-1">
+            <span class="text-xl font-bold text-black">صعب</span>
+            <span class="text-sm font-semibold text-black opacity-80">19 سؤال</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- إعداد المؤقت وعدد اللاعبين -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
+        <!-- خيار المؤقت -->
+        <div class="bg-[#F7F3EE] p-5 rounded-2xl border-2 border-[#E6DDD0]">
+          <label class="block text-xl font-bold text-black mb-3">2. مؤقت السؤال (30 ثانية):</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="timer-on-btn" onclick="setTimerOption(true)" class="p-3 rounded-xl font-bold text-lg border-2 border-[#314E47] bg-[#314E47] text-white transition cursor-pointer">
+              بمؤقت (30 ثانية)
+            </button>
+            <button type="button" id="timer-off-btn" onclick="setTimerOption(false)" class="p-3 rounded-xl font-bold text-lg border-2 border-[#D5CBBF] bg-white text-black transition cursor-pointer">
+              بدون مؤقت
+            </button>
+          </div>
+        </div>
+
+        <!-- إدخال عدد اللاعبين يدوياً -->
+        <div class="bg-[#F7F3EE] p-5 rounded-2xl border-2 border-[#E6DDD0]">
+          <label for="player-count-input" class="block text-xl font-bold text-black mb-3">3. عدد اللاعبين (إدخال يدوي):</label>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="changePlayerCount(-1)" class="w-12 h-12 rounded-xl bg-white border-2 border-[#D5CBBF] text-2xl font-bold text-black hover:bg-[#F3E5AB] transition cursor-pointer">-</button>
+            <input
+              type="number"
+              id="player-count-input"
+              min="1"
+              max="20"
+              value="4"
+              oninput="renderPlayerInputs()"
+              class="w-full text-center text-2xl font-bold text-black bg-white border-2 border-[#618982] rounded-xl py-2 focus:outline-none focus:border-[#D96B27]"
+            />
+            <button type="button" onclick="changePlayerCount(1)" class="w-12 h-12 rounded-xl bg-white border-2 border-[#D5CBBF] text-2xl font-bold text-black hover:bg-[#F3E5AB] transition cursor-pointer">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- مساحة إدخال أسماء اللاعبين -->
+      <div class="mb-8">
+        <label class="block text-xl font-bold text-black mb-3">4. أسماء اللاعبين:</label>
+        <div id="players-names-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <!-- يتم توليد حقول الأسماء تلقائياً هنا -->
+        </div>
+      </div>
+
+      <!-- زر بدء اللعب -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button type="button" onclick="goToWelcomeScreen()" class="px-8 py-4 rounded-2xl bg-[#F7F3EE] border-2 border-[#D5CBBF] text-black text-xl font-bold hover:bg-[#EFE8DE] transition cursor-pointer">
+          رجوع للشعار
+        </button>
+        <button type="button" onclick="startGame()" class="btn-primary px-12 py-4 rounded-2xl text-2xl font-bold shadow-lg cursor-pointer">
+          بدء اللعب
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 2. شاشة اللعب الرئيسية ================= -->
+    <section id="game-screen" class="hidden flex flex-col justify-between gap-5 w-full">
+
+      <!-- شريط المؤقت (يظهر فقط إذا تم تفعيل المؤقت) -->
+      <div id="timer-container" class="warm-card rounded-2xl p-4 max-w-4xl mx-auto w-full">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-xl font-bold text-black">الوقت المتبقي:</span>
+            <span id="timer-seconds" class="text-2xl sm:text-3xl font-bold text-[#D96B27]">30</span>
+            <span class="text-base font-bold text-black">ثانية</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="togglePauseTimer()" id="pause-timer-btn" class="px-3 py-1.5 rounded-xl bg-[#F3E5AB] border border-[#D9C782] text-black font-bold text-sm sm:text-base hover:opacity-90 cursor-pointer">
+              إيقاف مؤقت
+            </button>
+            <button type="button" onclick="resetQuestionTimer()" class="px-3 py-1.5 rounded-xl bg-[#CBE4E9] border border-[#A6CDD4] text-black font-bold text-sm sm:text-base hover:opacity-90 cursor-pointer">
+              إعادة 30 ثانية
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-4 bg-[#EAE2D6] rounded-full overflow-hidden">
+          <div id="timer-progress-bar" class="timer-bar-fill h-full bg-[#314E47] rounded-full" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- بطاقة السؤال والمساعدة والإجابة -->
+      <div class="warm-card rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto w-full relative overflow-hidden">
+        <!-- شارات التصنيف والصعوبة وزر المساعدة -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div class="flex items-center gap-2">
+            <span id="q-category" class="px-4 py-1.5 rounded-xl bg-[#DDD6F3] text-black font-bold text-base sm:text-lg border border-[#BEB3E0]">
+              التصنيف
+            </span>
+            <span id="q-difficulty" class="px-4 py-1.5 rounded-xl bg-[#F3E5AB] text-black font-bold text-base sm:text-lg border border-[#D9C782]">
+              المستوى
+            </span>
+          </div>
+
+          <!-- زر المساعدة بجانب السؤال -->
+          <button type="button" id="hint-btn" onclick="revealHint()" class="px-5 py-2.5 rounded-2xl bg-[#F7D3BA] hover:bg-[#F2C1A0] border-2 border-[#D96B27] text-black font-bold text-lg sm:text-xl shadow-sm transition cursor-pointer">
+            مساعدة
+          </button>
+        </div>
+
+        <!-- نص السؤال -->
+        <div class="min-h-[120px] flex flex-col items-center justify-center text-center my-4">
+          <h2 id="q-text" class="text-3xl sm:text-4xl md:text-5xl font-bold text-black leading-snug">
+            نص السؤال يظهر هنا
+          </h2>
+
+          <!-- صندوق عرض المساعدة (الحرف) -->
+          <div id="hint-display" class="hidden mt-5 px-6 py-2.5 rounded-2xl bg-[#FFF4E6] border-2 border-dashed border-[#D96B27] text-black text-xl sm:text-2xl font-bold">
+            مساعدة: حرف <span id="q-letter" class="text-[#D96B27] text-2xl sm:text-3xl px-2 underline">أ</span>
+          </div>
+        </div>
+
+        <!-- صندوق عرض الإجابة -->
+        <div id="answer-display" class="hidden mt-6 p-5 rounded-2xl bg-[#E6F2EF] border-2 border-[#314E47] text-center">
+          <p class="text-base font-bold text-black opacity-75 mb-1">الإجابة الصحيحة:</p>
+          <p id="q-answer" class="text-3xl sm:text-4xl font-bold text-[#314E47]">الإجابة</p>
+        </div>
+
+        <!-- أزرار التحكم بالسؤال (السابق - إظهار الإجابة - التالي) -->
+        <div class="mt-8 pt-6 border-t-2 border-[#EFE8DE] flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <button type="button" id="prev-question-btn" onclick="previousQuestion()" class="btn-primary px-6 py-3.5 rounded-2xl text-xl sm:text-2xl font-bold shadow-md cursor-pointer">
+            السؤال السابق
+          </button>
+
+          <button type="button" id="show-answer-btn" onclick="revealAnswer()" class="btn-sage px-8 py-3.5 rounded-2xl text-xl sm:text-2xl font-bold shadow-md cursor-pointer">
+            إظهار الإجابة
+          </button>
+
+          <button type="button" onclick="nextQuestion()" class="btn-primary px-8 py-3.5 rounded-2xl text-xl sm:text-2xl font-bold shadow-md cursor-pointer">
+            السؤال التالي
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط فقاعات اللاعبين في أسفل الشاشة -->
+      <div class="max-w-5xl mx-auto w-full mt-2">
+        <div class="text-center mb-2">
+          <span class="text-sm sm:text-base font-bold text-black bg-white/90 px-4 py-1 rounded-full border border-[#E6DDD0]">
+            اضغط على اسم اللاعب لإضافة نقطة تلقائياً
+          </span>
+        </div>
+        <div id="player-bubbles-container" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pb-8">
+          <!-- يتم توليد فقاعات اللاعبين التفاعلية هنا -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. شاشة التتويج والفوز ================= -->
+    <section id="winner-screen" class="hidden warm-card rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto w-full text-center relative overflow-hidden">
+      <div class="mb-4">
+        <div class="inline-block px-5 py-1.5 rounded-full bg-[#314E47] text-white font-bold text-base sm:text-lg mb-3 spotlight-badge-anim">
+          المركز الأول والتتويج
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-bold text-[#D96B27]">مبروك التتويج</h2>
+        <p class="text-lg sm:text-xl font-bold text-black mt-1">انتهت الجولة وهذه هي النتيجة النهائية</p>
+      </div>
+
+      <!-- بطاقة الفائز المكبرة في منتصف الشاشة -->
+      <div id="winner-spotlight" class="winner-card-grow my-6 p-8 sm:p-12 rounded-[2rem] bg-gradient-to-b from-[#F3E5AB] to-[#F7D3BA] border-4 border-[#D96B27] shadow-2xl max-w-2xl mx-auto">
+        <div class="inline-block px-4 py-1 rounded-full bg-white border border-[#D96B27] text-black font-bold text-sm sm:text-base mb-2">
+          المتوج باللقب
+        </div>
+        <p id="winner-title-label" class="text-xl font-bold text-black opacity-80">بطل المسابقة</p>
+        <h3 id="winner-names-display" class="text-4xl sm:text-6xl font-bold text-black my-4 leading-tight">
+          اسم الفائز
+        </h3>
+        <div class="inline-block bg-[#314E47] text-white px-7 py-2.5 rounded-full text-2xl sm:text-3xl font-bold shadow">
+          مجموع النقاط: <span id="winner-score-display">0</span>
+        </div>
+      </div>
+
+      <!-- ترتيب بقية اللاعبين -->
+      <div id="other-players-results" class="max-w-2xl mx-auto mb-8">
+        <h4 class="text-xl font-bold text-black mb-3">ترتيب جميع اللاعبين:</h4>
+        <div id="leaderboard-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- قائمة النتائج -->
+        </div>
+      </div>
+
+      <!-- زر بدء جولة جديدة -->
+      <div class="flex flex-wrap justify-center gap-4">
+        <button type="button" onclick="resetToSetup()" class="btn-primary px-10 py-4 rounded-2xl text-2xl font-bold shadow-lg cursor-pointer">
+          جولة جديدة
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- حقوق الملكية أسفل اليسار -->
+  <footer class="copyright-badge">
+    بدورة 2026
+  </footer>
+
+  <script>
+    // =========================================================================
+    // قاعدة بيانات الأسئلة الكاملة (663 سؤالاً مستخرجاً بدون نقصان أو تكرار)
+    // =========================================================================
+    const RAW_QUESTIONS_DATA = `
+1|ا|تاريخ|حضارة إسلامية قامت في شبه الجزيرة الأيبيرية|الاندلس|سهل
+2|ا|إسلاميات|من أحق الناس بالإمامة؟|أقرأهم لكتاب الله|سهل
+3|ا|تاريخ|مؤسس علم الاجتماع ومن أشهر كتبه "العبر"|ابن خلدون|سهل
+4|ا|علوم|وحدة لقياس شدة التيار الكهربائي|الأمبير|سهل
+5|ا|لغة وأدب|بمعنى ناعم ولامع|املس|سهل
+6|ا|إسلاميات|ما اسم زوجة فرعون؟|اسيا|سهل
+7|ا|علوم|مخترع المصباح الكهربائي|اديسون|سهل
+8|ا|علوم|العلم الذي يهتم بتحسين الحياة المادية للمجتمع|الاقتصاد|سهل
+9|ا|ثقافة عامة|من أهم مساجد مصر ومعقل نشر الإسلام|الازهر|سهل
+10|ا|تقنية|لعبة فيديو قديمة صدرت عام 1977|اتاري|سهل
+11|ا|تاريخ|حضارة امتدت من 1200 ق.م إلى موت الإسكندر|الاغريق|سهل
+12|ا|ثقافة عامة|منصة وطنية سعودية للعمل الخيري|احسان|سهل
+13|ب|علم نفس|ضعيف الإدراك وغليظ الذهن وخامد الفطنة|بليد|سهل
+14|ب|لغة وأدب|شجاع، بطل، جريء، شديد البأس|باسل|سهل
+15|ب|علوم|طبقة الجلد الخارجية العليا|بشرة|سهل
+16|ب|جغرافيا|أداة ملاحية لتحديد الاتجاه بالنسبة لقطبي الأرض|البوصلة|سهل
+17|ب|تقنية|جهاز صغير لاستقبال الرسائل القصيرة أو رقم المتصل|بيجر|سهل
+18|ب|تقنية|عملة رقمية مشفرة نشأت عام 2009|بيتكوين|سهل
+19|ب|علوم|متفجر كيميائي يتكون من خليط كبريت وكربون|بارود|سهل
+20|ب|إسلاميات|الدابة التي حملت النبي في ليلة الإسراء|البراق|سهل
+21|ب|علوم|شرارة كهربائية تنشأ عن تفريغ مفاجئ في الجو|البرق|سهل
+22|ب|جغرافيا|المقر الرسمي ومكان العمل لرئيس أمريكا|البيت الأبيض|سهل
+23|ب|فن وترفيه|لعبة ورق تشتهر في المجتمعات الخليجية|بلوت|سهل
+24|ب|إسلاميات|عالم ديني يعد كتابه الأصح بعد القرآن|البخاري|سهل
+25|ب|إسلاميات|كل عبادة أحدثها الناس ليس لها أصل في الشرع|بدعة|سهل
+26|ب|تاريخ|من أكبر عواصم حضارة بلاد الرافدين|بابل|سهل
+27|ب|لغة وأدب|الرِّيق إذا لُفِظ|بصاق|سهل
+28|ب|لغة وأدب|طَلْق الوَجْهِ الذي يلقى النَّاس مسرورًا|بشوش|سهل
+29|ب|لغة وأدب|لَمَعان، إشعاع، تَوَهُّج، تألُّق|بريق|سهل
+30|ب|لغة وأدب|أَخْذ بالعُنْف|بطش|سهل
+31|ب|لغة وأدب|القليل من الأمل|بصيص|سهل
+32|ت|تاريخ|علم يهتم بدراسة الأحداث التي طرأت بالماضي|تاريخ|سهل
+33|ت|ثقافة عامة|نظام عد زمني لحساب تواريخ الأيام وتنظيمها|تقويم|سهل
+34|ت|علم نفس|إجراء عملية عقلية للوصول إلى المطلوب|التفكير|سهل
+35|ت|إسلاميات|علم يبين معاني القرآن الكريم|التفسير|سهل
+36|ت|إسلاميات|علم يبين الأحكام التي تلتزم عند تلاوة القرآن|التجويد|سهل
+37|ت|إسلاميات|من أسماء الله الحسنى|التواب|سهل
+38|ت|تاريخ|سفينة ركاب عملاقة غرقت عام 1912|تايتانك|سهل
+39|ت|أعمال|شركة تقنية مالية سعودية في مجال التسوق|تمارا|سهل
+40|ت|ثقافة عامة|وسيلة نقل ترفيهية تستعمل في الثلوج والجبال|تلفريك|سهل
+41|ت|إسلاميات|صلاة خاصة بشهر رمضان الكريم|التراويح|سهل
+42|ت|إسلاميات|وصفها الله بأنها "خير الزاد"|التقوى|سهل
+43|ت|أعمال|أكبر سوق لرأس المال في منطقة الشرق الأوسط|تداول|سهل
+44|ت|إسلاميات|صرف الشيء فيما ينبغي زائداً على ما ينبغي|التبذير|سهل
+45|ت|ثقافة عامة|نوع من أفران الطين يخبز به الخبز|تنور|سهل
+46|ث|ثقافة عامة|طعام يتكون من خبز ومرق|ثريد|سهل
+47|ث|فلك|منطقة في الفضاء ذات جاذبية قوية جداً|الثقوب السوداء|سهل
+48|ث|لغة وأدب|وَصْف شخص وإشادة بصفاته ومزاياه|ثناء|سهل
+49|ث|علوم|طائفة حيوانية تتفرع من شعيبة الفقاريات|الثدييات|سهل
+50|ث|أعمال|تعني كثرة المال والغنى|ثري|سهل
+51|ث|لغة وأدب|تعني أن الشخص كثير الغضب والانفعال|ثائر|سهل
+52|ث|ثقافة عامة|المعارف المنتجة للسلوك الإنساني وطرق عيش المجتمعات|ثقافة|سهل
+53|ث|ثقافة عامة|ما يؤخذ من الشجر يوم الحصاد|ثمر|سهل
+54|ث|لغة وأدب|كلمة بمعنى الانتقام|ثأر|سهل
+55|ث|تاريخ|اندفاع جماهيري نحو تغيير الأوضاع السياسية|ثورة|سهل
+56|ث|تقنية|بماذا تسمى التغريدات المسلسلة؟|ثريد|سهل
+57|ث|طب وصحة|أجزاء نامية من الجلد المحبب تظهر على الأصابع|ثواليل|سهل
+58|ث|إسلاميات|مرادف لكلمة الجزاء|ثواب|سهل
+59|ج|جغرافيا|أكبر جزيرة في العالم|جرين لاند|سهل
+60|ج|تاريخ|مؤسس الإمبراطورية المغولية|جنكيز خان|سهل
+61|ج|ثقافة عامة|يطلق على فترة الثلاثة والثلاثين عاماً|جيل|سهل
+62|ج|علوم|وحدة أساسية لانتقال الصفات الوراثية|جينات|سهل
+63|ج|لغة وأدب|الصوت الشديد والعالي|الجهور|سهل
+64|ج|فكر وسياسة|نظام حكم يختار فيه الحاكم من قبل الشعب|جمهوري|سهل
+65|ج|علم نفس|القدرة على فعل شيء دون خجل من الناس|جرأة|سهل
+66|ج|لغة وأدب|صفة تطلق على الشيء الهام والأساسي|جوهر|سهل
+67|ج|لغة وأدب|معناه الشيء الذي يستحق الاحترام والشكر|جدير|سهل
+68|ج|ثقافة عامة|يطلق على الفرد الذي تعرض إلى إصابة|جريح|سهل
+69|ج|علوم|حركة الأشياء وخاصة حركة الأنهار|جريان|سهل
+70|ج|طب وصحة|الاسم العامي لحالة شلل النوم|الجاثوم|سهل
+71|ج|ثقافة عامة|فرد ينتمي لمؤسسة عسكرية نظامية تحت لواء دولة|جندي|سهل
+72|ج|علوم|آلة ذات محرك عالي مجهزة بسلاسل لمهام زراعية|جرار|سهل
+73|ج|علوم|صغير الكلب|جرو|سهل
+74|ج|طب وصحة|مرض معدٍ يتمثل في حرارة مرتفعة وطفح جلدي|الجدري|سهل
+75|ج|علوم|علم يقوم على مبدأ المعادلات والمتغيرات|جبر|سهل
+76|ج|قانون|الأفعال الخارجة عن الأخلاق والقوانين المستوجبة للعقاب|جريمة|سهل
+77|ج|إسلاميات|القائد الذي قتله داوود عليه السلام|جالوت|سهل
+78|ح|لغة وأدب|يطلق على شدة الندم على ما فات|حسرة|سهل
+79|ح|تاريخ|حركة المقاومة الإسلامية في فلسطين|حماس|سهل
+80|ح|إسلاميات|اسم من أسماء يوم القيامة|الحاقة|سهل
+81|ح|طب وصحة|تقلص الحجاب الحاجز الذي يغلق الأحبال الصوتية|حازوقة|سهل
+82|ح|طب وصحة|تلف في الأنسجة ناتج عن النار أو الشمس|حرق|سهل
+83|ح|إسلاميات|من محظورات الإحرام|حلق الشعر|سهل
+84|ح|أعمال|وقوف البضاعة مع الدلال عند ثمن لا مزيد عليه|حراج|سهل
+85|ح|ثقافة عامة|تشوه في سطح الطريق على شكل حوض|حفرة|سهل
+86|د|لغة وأدب|ما هو عكس "العلو" في اللغة؟|دنو|سهل
+87|د|ثقافة عامة|مجموعة أفراد يمارسون نشاطاً على إقليم جغرافي|دولة|سهل
+88|د|ثقافة عامة|لباس واقي يرتديه المقاتلون للوقاية من الأسلحة|الدرع|سهل
+89|د|تقنية|طائرة بدون طيار يتم التحكم بها عن بعد|الدرون|سهل
+90|د|إسلاميات|من علامات الساعة الكبرى|الدخان|سهل
+91|د|أمثال|أكمل المثل: "على الباغي تدور ---"|الدوائر|سهل
+92|د|فلك|المجرة التي تنتمي إليها المجموعة الشمسية|درب التبانة|سهل
+93|د|فن وترفيه|آلة إيقاع شرقية تعزف بالهز أو الضرب بالأصابع|دف|سهل
+94|د|طب وصحة|بثرة مؤلمة مليئة بالصديد تتكون تحت الجلد|الدمل|سهل
+95|د|إسلاميات|الشخص الذي يروج لدين محدد أو فكرة|داعية|سهل
+96|د|إسلاميات|عبادة تقوم على سؤال العبد ربه والطلب منه|دعاء|سهل
+97|د|ثقافة عامة|المكتب التنفيذي الرئيسي لملك السعودية|الديوان الملكي|سهل
+98|د|ثقافة عامة|وضع إنسان متوفى أو حيوان في باطن الأرض|دفن|سهل
+99|د|لغة وأدب|مرادف لكلمة الزمان|الدهر|سهل
+100|د|علوم|متفجر كيميائي قائم على النتروجليسرين|ديناميت|سهل
+101|د|لغة وأدب|كلمة بمعنى الطريق|درب|سهل
+102|د|فن وترفيه|رقصة فولكلورية مشهورة في بلاد الشام|دبكة|سهل
+103|د|علوم|ما هو اسم صوت النحل؟|دوي|سهل
+104|ذ|لغة وأدب|كلمة بمعنى الفزع|الذعر|سهل
+105|ذ|إسلاميات|لقب الصحابية أسماء بنت أبي بكر|ذات النطاقين|سهل
+106|ذ|علوم|أصغر جزء من العنصر الكيميائي يحتفظ بخصائصه|ذرة|سهل
+107|ذ|علوم|تحول المادة من الحالة الصلبة إلى السائلة|ذوبان|سهل
+108|ذ|ثقافة عامة|ما تستخدمه الأسلحة لإطلاقه باتجاه الأهداف|ذخيرة|سهل
+109|ذ|ثقافة عامة|جزء من اليوم يحصل فيه تكدس مروري وازدحام|الذروة|سهل
+110|ذ|لغة وأدب|الأحداث التي تحصل حالياً تسمى في المستقبل|ذكرى|سهل
+111|ذ|إسلاميات|لقب نبي الله يونس عليه السلام|ذا النون|سهل
+112|ذ|إسلاميات|حيوان ذكر في القرآن للدليل على ضعف أي معبود|ذبابة|سهل
+113|ذ|إسلاميات|ارتكاب الأمر غير المشروع|ذنوب|سهل
+114|ذ|علوم|وحدة قياس تقليدية لقياس الطول|ذراع|سهل
+115|ذ|علم نفس|الجوهر داخلنا الذي يعطينا القدرة على التفكير|ذهن|سهل
+116|ذ|إسلاميات|نَسْلُ الإِنْسانِ مِنَ الذُّكُورِ والإِناثِ|ذرية|سهل
+117|ذ|تقنية|برامج تحاكي القدرات الذهنية البشرية|الذكاء الاصطناعي|سهل
+118|ر|لغة وأدب|سلسلة أحداث تُسرد بسرد نثري طويل يصف شخصيات|الرواية|سهل
+119|ر|جغرافيا|المناطق الزراعية الحرة والمعروفة بالشبه معزولة|الريف|سهل
+120|ر|إسلاميات|قراءة الآيات أو الأدعية مع النفث على موضع الألم|الرقية|سهل
+121|ر|ثقافة عامة|قطعة قماش عليها رمز للدلالة على دولة أو قبيلة|راية|سهل
+122|ر|علوم|نبات عطري عشبي يستخدم في التزيين والطهي والعلاج|ريحان|سهل
+123|ر|رياضة|سباقات سيارات عالمية للتحمل والسرعة|الرالي|سهل
+124|ر|ثقافة عامة|بماذا يسمى موضع الكتب؟|الرف|سهل
+125|ر|تقنية|آلة إلكترونية للتحكم عن بعد في الأجهزة|ريموت|سهل
+126|ر|أعمال|شركة تطوير عقاري تابعة لصندوق الاستثمارات العامة|روشن|سهل
+127|ر|لغة وأدب|صديق، صاحب|رفيق|سهل
+128|ر|علوم|سائل سكري تفرزه الزهور وهو الغذاء الرئيس للنحل|رحيق|سهل
+129|ر|علوم|الممارسة الزراعية لاستخدام كميات مياه لإنتاج المحاصيل|الري|سهل
+130|ر|جغرافيا|الدولة التي عاصمتها بوخارست|رومانيا|سهل
+131|ر|جغرافيا|أكبر صحراء رملية متصلة في العالم|الربع الخالي|سهل
+132|ر|رياضة|مصطلح إسباني يعني العودة أو الرجوع في النتيجة|ريمونتادا|سهل
+133|ر|علوم|وحدة قياس الزلازل|ريختر|سهل
+134|ز|إسلاميات|امرأة عزيز مصر التي راودت يوسف عليه السلام|زليخة|سهل
+135|ز|علوم|آنية تبريد تعمل بالتبخير دون كهرباء|زير|سهل
+136|ز|لغة وأدب|كلمة بمعنى اللامع المشرق|الزاهي|سهل
+137|ز|إسلاميات|التخلي عن الدنيا والانصراف للعبادة|الزهد|سهل
+138|ز|ثقافة عامة|أداة يدوية لحمل الأجسام بحزم أو قطع الأسلاك|زراديه|سهل
+139|ز|إسلاميات|الصدقة المفروضة بقدر معلوم في المال|زكاة|سهل
+140|ز|علوم|عملية خروج الهواء من الرئتين إلى خارج الجسم|زفير|سهل
+141|ز|طب وصحة|كيس على شكل إصبع بارز من القولون|الزائدة|سهل
+142|ز|رياضة|لاعب بدأ مسيرته في "كان" وانتهى بمدريد|زيدان|سهل
+143|ز|ثقافة عامة|سجادة كبيرة الحجم توضع على الأرض|زوليه|سهل
+144|ز|لغة وأدب|تحريك الشيء بشدة وقوة|زعزعة|سهل
+145|س|إسلاميات|المسلمون الذين عاشوا في القرون الثلاثة الأولى|السلف|سهل
+146|س|إسلاميات|عزائم ورقى تؤثر في القلوب والأبدان بالضرر|سحر|سهل
+147|س|إسلاميات|مجموع ما ورد لنا من وقائع حياة الرسول وصفاته|السيرة النبوية|سهل
+148|س|إسلاميات|اسم عين في الجنة|سلسبيل|سهل
+149|س|رياضة|لاعب سعودي سجل هدفاً شهيراً في مرمى بلجيكا 1994|سعيد العويران|سهل
+150|س|تقنية|مساعد شخصي ذكي من شركة أبل|سيري|سهل
+151|س|علوم|جهاز لقياس الوقت يعتمد على مرور الرمل|ساعة رملية|سهل
+152|س|ثقافة عامة|الشخص الذي يقوم بإيصال الرسائل والطرود|ساعي البريد|سهل
+153|س|طب وصحة|طرد فجائي للهواء عبر الحنجرة لتنظيف الممرات|سعال|سهل
+154|س|ثقافة عامة|شراب بارد يصنعه أهل الحجاز|سوبيا|سهل
+155|س|علوم|أوراق شجرة النخيل المتفرعة ذات الأطراف الحادة|سعف|سهل
+156|س|لغة وأدب|حالة طبيعية من الصفاء لا تشوبها حركة|سكون|سهل
+157|س|إسلاميات|الشوط بين الصفا والمروة|السعي|سهل
+158|س|ثقافة عامة|الشركة السعودية للنقل الجماعي|سابتكو|سهل
+159|س|علوم|نوع من الوهم البصري يظهر في الطرق الحارة|سراب|سهل
+160|س|فن وترفيه|مكان يجتمع فيه الناس لمشاهدة المهرجين|سيرك|سهل
+161|س|إسلاميات|كل ما أثر عن النبي من قول أو فعل أو تقرير|السنة|سهل
+162|ش|تاريخ|لقب القائد المجاهد عمر المختار|شيخ المجاهدين|سهل
+163|ش|ثقافة عامة|القطع الصغيرة المتطايرة من قنبلة ما|شظايا|سهل
+164|ش|ثقافة عامة|العلامة التي تميز دولة أو جماعة من نقش أو قول|الشعار|سهل
+165|ش|جغرافيا|نهر يتكون من التقاء دجلة والفرات ويصب في الخليج|شط العرب|سهل
+166|ش|جغرافيا|جدول الماء المتساقط من مستوى مرتفع لمنخفض|شلال|سهل
+167|ش|علوم|ما يتطاير من النار أو الضوء من التفريغ الكهربائي|شرارة|سهل
+168|ش|علوم|طائر من الجوارح من فصيلة الصقور|شاهين|سهل
+169|ش|ثقافة عامة|يطلق على الرجل النبيه القادر على إنجاز العمل بدقة|الشقردي|سهل
+170|ش|إسلاميات|استطلاع رأي الأمة أو أهل العلم في الأمور العامة|شورى|سهل
+171|ش|لغة وأدب|كاتب مسرحي إنجليزي بارز في الأدب العالمي|شكسبير|سهل
+172|ش|تقنية|شركة إلكترونيات صينية تأسست في أبريل 2010|شاومي|سهل
+173|ش|لغة وأدب|خشن المعاملة وفظ القلب|شرس|سهل
+174|ش|لغة وأدب|صفة تدل على التلهف|شغوف|سهل
+175|ش|لغة وأدب|كلمة بمعنى خالي|شاغر|سهل
+176|ش|ثقافة عامة|علامة تصنع من الحجر وتوضع فوق القبر|شاهد|سهل
+177|ش|ثقافة عامة|شراب سكري ثقيل يستخدم في الحلويات|شيره|سهل
+178|ش|علوم|الأوعية الدموية التي تحمل الدم من القلب للجسم|شريان|سهل
+179|ص|جغرافيا|المدينة الأكثر زيارة من قبل السياح في سلطنة عمان|صلالة|سهل
+180|ص|تاريخ|حركة سياسية يهودية دعت للهجرة لفلسطين|الصهيونيه|سهل
+181|ص|علوم|بماذا يسمى صوت الخيل؟|صهيل|سهل
+182|ص|علوم|خلايا دم تساعد على تكوّن الجلطات وإيقاف النزيف|صفائح دموية|سهل
+183|ص|علوم|صخر طيني يتميز بشدة لزوجته عند البلل|صلصال|سهل
+184|ص|لغة وأدب|وصف للماء الذي لم يختلط بشيء|صافي|سهل
+185|ت|إسلاميات|الرجوع إلى الله وترك المعصية والندم عليها|توبة|سهل
+186|ص|علوم|ظاهرة مناخية تكون بالأجواء الباردة تختلف عن الثلج|صقيع|سهل
+187|ص|ثقافة عامة|ألياف يتم الحصول عليها من جزة الخراف والحملان|الصوف|سهل
+188|ص|إسلاميات|تمثال أو رمز يصنعه الإنسان ليعبده|صنم|سهل
+189|ض|إسلاميات|من معجزات موسى عليه السلام لفرعون|الضفادع|سهل
+190|ض|جغرافيا|شاطئ البحر وساحله|الضفة|سهل
+191|ض|ثقافة عامة|القبر المبني حوله أو مكان دفن الإنسان|ضريح|سهل
+192|ض|علم نفس|التزام الهدوء بعد موقف يضيق به الصدر|ضبط النفس|سهل
+193|ض|قانون|تحمل التلف أو النقص الحاصلين دون افتعال|ضمان|سهل
+194|ض|لغة وأدب|الشيء العظيم الكبير جداً|ضخم|سهل
+195|ض|طب وصحة|الشخص الذي فقد بصره|ضرير|سهل
+196|ض|قانون|مبلغ نقدي تتقاضاه الدولة لتمويل نفقاتها|ضريبة|سهل
+197|ض|جغرافيا|منطقة سكنية في الإطار الخارجي للمدينة|ضواحي|سهل
+198|ض|طب وصحة|اختلال الرؤية الذي لا يمكن تصحيحه بالنظارات|ضعف البصر|سهل
+199|ض|لغة وأدب|صفة تُعني القليل أو الصغير|ضئيل|سهل
+200|ض|قانون|الشخص الذي يتأثر مباشرة بالعنف أو الضرر|ضحية|سهل
+201|ض|علوم|أصوات صاخبة عالية غير مرغوب فيها|ضوضاء|سهل
+202|ض|علوم|الخط المرسوم بين نقطتين في الهندسة|ضلع|سهل
+203|ض|علم نفس|ما يؤدي لمشاعر الندم عند فعل سلوك خاطئ|ضمير|سهل
+204|ض|ثقافة عامة|شكل من أشكال التعبير عن التسلية والمرح|ضحك|سهل
+205|ض|علم نفس|شعور يحدث بسبب الضيق والملل والسأم|ضجر|سهل
+206|ض|فن وترفيه|مجموعة من 28 قطعة مستطيلة وعليها نقاط|ضومنه|سهل
+207|ض|علوم|السرعة القصوى بالكون|الضوء|سهل
+208|ط|علم نفس|الحالة التي تتكون فيها شخصية الإنسان مستقبلاً وتدور حولها العقد|الطفولة|سهل
+209|ط|علوم|الكائن الحي الذي يعيش على غيره|طفيلي|سهل
+210|ط|طب وصحة|البثور الجلدية التي تنشأ بسبب بعض الأمراض|طفح|سهل
+211|ط|علوم|وزن للأثقال يقدر بألف كيلو جرام|طن|سهل
+212|ط|إسلاميات|أول باب في كتب الفقه|الطهارة|سهل
+213|ط|علوم|صوت النحل أو الذبابة عند طيرانها|طنين|سهل
+214|ط|ثقافة عامة|حالة تشكل خطرا فوريا على الصحة أو البيئة|طوارئ|سهل
+215|ط|لغة وأدب|راحة النفس وسكونها وثبوتها|طمأنينة|سهل
+216|ط|علوم|فَيَضان عظيم يغرق الأرض ويَغْمَر اليابِسة|طوفان|سهل
+217|ط|فن وترفيه|بطل مسلسل رسوم متحركة يلقب بالرجل القرد|طرزان|سهل
+218|ط|علوم|علم يختص بدراسة الجو والتغيرات التي تطرأ عليه|طقس|سهل
+219|ط|ثقافة عامة|برنامج سعودي موجه لدعم التوظيف للباحثين عن العمل|طاقات|سهل
+220|ط|ثقافة عامة|وعاء كان يستعمل قديما للشرب|طاسه|سهل
+221|ط|طب وصحة|المرض الذي يسمى الموت الأسود|طاعون|سهل
+222|ط|جغرافيا|ما هي عاصمة ليبيا|طرابلس|سهل
+223|ع|علم اجتماع|تقسيم البشرية على أساس لون البشرة أو العرق|العنصرية|سهل
+224|ع|إسلاميات|طعام المولود في اليوم السابع|العقيقة|سهل
+225|ع|تاريخ|الخليفة الأموي المعروف بالعدل والزهد وطرد الشعراء لفسقهم|عمر بن عبدالعزيز|سهل
+226|ع|ثقافة عامة|اللغة الرسمية لدى اليهود|العبرية|سهل
+227|ع|علوم|شبكة اتصالات داخلية تساعد الكائن على التواؤم مع البيئة|العصبي|سهل
+228|ع|إسلاميات|الاتفاقية التي يبرمها المسلم وشدد الدين على الوفاء بها|العهد|سهل
+229|ع|لغة وأدب|صِدام، مُقاتلة|عراك|سهل
+230|ع|ثقافة عامة|رجل مقبل على الزواج أو تزوج حديثاً|عريس|سهل
+231|ع|لغة وأدب|البُعد والامتناع عن كل فعل منكر وقول قبيح|العفاف|سهل
+232|ع|تقنية|صحيفة إلكترونية سعودية تأسست عام 2007|عاجل|سهل
+233|ع|لغة وأدب|لومك الشخص على إساءة كانت له إليك|عتاب|سهل
+234|ع|لغة وأدب|وصف للشيء القديم والمخزن للاستعمال مستقبلاً|عتيق|سهل
+235|غ|علوم|صوت الماء المتحرك في حلق الإنسان|الغرغرة|سهل
+236|غ|تاريخ|المحتل بقوة السلاح|غازي|سهل
+237|غ|إسلاميات|ما أُخذ من أموال أهل الحرب عنوةً بطريق القهر|الغنائم|سهل
+238|غ|علم نفس|الكبرياء المتضخم والمبالغة في الثقة بالنفس|غرور|سهل
+239|غ|إسلاميات|خروج المسلمون لقتال الكفار بقيادة الرسول محمد|غزوة|سهل
+240|غ|لغة وأدب|وصف بمعنى الراجح|الغالب|سهل
+241|غ|قانون|المال الذي تقرره محكمة كعقاب على جريمة|غرامة|سهل
+242|غ|أعمال|مؤسسة رسمية تشرف على تنظيم النشاط التجاري|غرفة تجارية|سهل
+243|غ|ثقافة عامة|الجزء المأخوذ من المرق بالملعقة|غرفه|سهل
+244|غ|علم نفس|سلوك فطري غير مكتسب|غريزة|سهل
+245|ف|علوم|نوع من الورد ذو رائحة نفاذة|الفل|سهل
+246|ف|علوم|وحدة القوة الدافعة الكهربائية|فولت|سهل
+247|ف|جغرافيا|إحدى ولايات الولايات المتحدة الأمريكية|فلوريدا|سهل
+248|ف|علوم|مجموعة جرثومية دقيقة تسبب الأمراض|فيروسات|سهل
+249|ف|لغة وأدب|من الأنظمة الإملائية تستخدم في الكتابة|فاصلة|سهل
+250|ف|علوم|مادة إسفنجية خفيفة من لحاء شجر البلوط|الفلين|سهل
+251|ف|لغة وأدب|مصيبة مؤلمة بسبب فقدان مال أو عزيز|فاجعة|سهل
+252|ف|لغة وأدب|وصف للشيء الجميل والجذاب|فاتن|سهل
+253|ف|علوم|بمعنى غليان|فوران|سهل
+254|ف|علوم|وحدة لقياس درجة الحرارة|فهرنهايت|سهل
+255|ف|تاريخ|محاربون يقاتلون من فوق ظهور الأحصنة|فرسان|سهل
+256|ف|ثقافة عامة|الاسم المعروف لفطر الكمأة|فقع|سهل
+257|ف|ثقافة عامة|تحويل الطين لمادة صلبة عن طريق الشوي|فخار|سهل
+258|ف|تقنية|أشهر وسيلة تواصل اجتماعي تديرها شركة "ميتا"|فيس بوك|سهل
+259|ف|لغة وأدب|كلمة بمعنى الصبح|الفلق|سهل
+260|ف|إسلاميات|مبلغ مالي للتعويض عن عدم القدرة على الصيام|فدية|سهل
+261|ق|إسلاميات|من رهبان النصارى وأعيان كنيستهم|قسيس|سهل
+262|ق|إسلاميات|أول مسجد في الإسلام|قباء|سهل
+263|ق|ثقافة عامة|محل بيع أدوات الكتابة والورق والأقلام|قرطاسية|سهل
+264|ق|ثقافة عامة|مهنة بحرف القاف تشمل القضاء أو الملاحة|قاضي / قبطان|سهل
+265|ق|جغرافيا|الأرض اليابسة التي جفت ولم تعد تنبت|قاحل|سهل
+266|ق|ثقافة عامة|مقر إقامة ملكي أو رئاسي رفيع المستوى|قصر|سهل
+267|ق|ثقافة عامة|الجماعة المسافرين|قافلة|سهل
+268|ق|تاريخ|لقب يطلق على الأباطرة الرومانيين|قيصر|سهل
+269|ق|ثقافة عامة|بعثة دبلوماسية تمثل الدولة وتسهل شؤون المواطنين|قنصلية|سهل
+270|ق|ثقافة عامة|مجوهرات أو ملابس توضع حول العنق|قلادة|سهل
+271|ق|طب وصحة|اضطراب يصيب المعدة والأمعاء ويسبب انتفاخاً|قولون|سهل
+272|ق|ثقافة عامة|بماذا تسمى القطعة من الورق؟|قصاصة|سهل
+273|ق|لغة وأدب|أداة لجمع كلمات لغة ما وتعريفها وشرحها|قاموس|سهل
+274|ق|ثقافة عامة|فترة يخلد فيها الإنسان للاسترخاء في نهار اليوم|قيلولة|سهل
+275|ق|تاريخ|ما اسم الملك السابق لسلطنة عمان؟|قابوس|سهل
+276|ق|علم اجتماع|عضو في طبقة الفلاحين التقليدية|قروي|سهل
+277|ق|جغرافيا|ممرات مائية اصطناعية لنقل المياه أو السفن|قناة بحرية|سهل
+278|ق|قانون|قواعد لتنظيم السلوك تضعها المؤسسات|قانون|سهل
+279|ق|ثقافة عامة|كتاب مرجعي سنوي للأرقام القياسية|قينيتس|سهل
+280|ك|علوم|العلم الذي يدرس المادة والتغيرات التي تطرأ عليها|الكيمياء|سهل
+281|ك|ثقافة عامة|الشهر الأول في الأشهر الشمسية|كانون الثاني|سهل
+282|ك|علوم|عنصر كيميائي مهم لبناء العظام وقوتها|الكالسيوم|سهل
+283|ك|علوم|صفة تعبّر عن علاقة وحدة الحجم بوحدة الكتلة|الكثافة|سهل
+284|ك|طب وصحة|تغير في لون الجلد نتيجة تكسير الأوعية الدموية|كدمة|سهل
+285|ك|لغة وأدب|أصوات متتابعة لمعنى مفهوم|الكلام|سهل
+286|ك|ثقافة عامة|اسم يطلق على الشخص تعظيماً له أو علامة عليه|كنية|سهل
+287|ك|إسلاميات|أول بيت يوضع في الأرض|الكعبة|سهل
+288|ك|فن وترفيه|الممر الذي يسلكه الممثل ليدخل خلف المسرح|كواليس|سهل
+289|ك|إسلاميات|غطاء خاص يستخدم لتغطية الموتى|كفن|سهل
+290|ك|إسلاميات|ما يقدره الشرع جبراً لنقص أو زجراً عن معصية|كفارة|سهل
+291|ك|لغة وأدب|كثير البذل، جزيل العطاء، ندي الكف|كريم|سهل
+292|ك|جغرافيا|كتل من الرمال تحركها الرياح|كثبان|سهل
+293|ك|علوم|المفصل الذي يصل القدم بالساق|كاحل|سهل
+294|ك|لغة وأدب|من يملك نفسه عند الغضب|كاظم|سهل
+295|ك|ثقافة عامة|بماذا تسمى القطعة من الخبز|كسرة|سهل
+296|ك|علوم|العنصر الرئيسي في تركيب المخدر|كحول|سهل
+297|ل|علوم|علبة تجعل فيها مادة متفجرة كالبارود أو الديناميت تستعمل في الحروب|لغم|سهل
+298|ل|علوم|الغلاف الخارجي الصلب لساق الشجرة وجذورها وأغصانها|لحاء|سهل
+299|ل|لغة وأدب|الشخص الذي يقدم مصلحته على مصلحة الآخرين بطريقة أنانية|لئيم|سهل
+300|ل|طب وصحة|كتلة من الأنسجة الرخوة الموجودة خلف تجويف الأنف تأثر عادة على النطق|لحمية|سهل
+301|ل|لغة وأدب|وصف للشخص كثير السؤال ولا يتزحزح عن طلبه|لحوح|سهل
+302|ل|علم نفس|قِلّة اهتمام بشخص أو بقضية، إهمال، فِقْدان الشُّعور والتَّأثُّر|لامبالاة|سهل
+303|ل|إسلاميات|كبيرة من كبائر الذنوب وهو الطرد من رحمة الله|لعن|سهل
+304|ل|فن وترفيه|شخصية خيالية كوميدية أداها الممثل المصري محمد سعد|اللمبي|سهل
+305|ل|سيارات|إحدى طرازات شركة تويوتا صُممت عام 1951م وبدأ إنتاجها عام 1954م|لاندكروزر|سهل
+306|ل|ثقافة عامة|تمثيل رسومي أو رمز لشركة أو مؤسسة أو منتج|لوقو|سهل
+307|ل|علوم|الجانب الغازي المرئي المضيء من النار|اللهب|سهل
+308|ل|تقنية|شركة صينية عملاقة للتكنولوجيا والحواسيب|لينوفو|سهل
+309|م|ثقافة عامة|شخصية أسطورية تتغذى على جوهر الحياة وتكره الشمس|مصاص دماء|سهل
+310|م|لغة وأدب|إطالة النقاش لكسب الوقت|مماطلة|سهل
+311|م|ثقافة عامة|مهنة تفسير الكلمات من لغة لأخرى بشكل فوري|مترجم|سهل
+312|م|طب وصحة|حالة غير طبيعية محدثة ضعفاً في الوظائف|مرض|سهل
+313|م|تاريخ|الإبادة الجماعية التي راح ضحيتها اليهود في الحرب العالمية|المحرقه اليهودية|سهل
+314|م|فلك|تجمعات هائلة تحتوي مليارات النجوم والكواكب|مجرة|سهل
+315|م|علوم|لفظ يعني عدداً يساوي ألف مليون|مليار|سهل
+316|م|لغة وأدب|المفهوم المقصود باللفظ وبالشيء عموماً|معنى|سهل
+317|م|علم نفس|تجربة يشعر بها من يعاني عدم السعادة|معاناه|سهل
+318|م|تقنية|جهاز ابتكره توماس إديسون يحول الكهرباء لضوء|مصباح|سهل
+319|م|علوم|مادة سائلة زلقة تنتجها أنسجة البطانة في الجسم|مخاط|سهل
+320|ن|إسلاميات|اعتقاد القلب فعل الشيء وعزمه عليه بلا تردد|النية|سهل
+321|ن|لغة وأدب|ضد الكمال|النقص|سهل
+322|ن|قانون|الاستيلاء على ممتلكات الغير قهراً وهي جريمة شنيعة|النهب|سهل
+323|ن|علوم|حالة طبيعية تتعطل معها القوى بسبب بخارات الدماغ|نوم|سهل
+324|ن|علوم|وكالة حكومية أمريكية للملاحة الجوية والفضاء|ناسا|سهل
+325|ن|هندسة|المباني التي يتجاوز ارتفاعها 150 متر|ناطحات سحاب|سهل
+326|ن|إسلاميات|الحشرة التي تكلمت في القرآن|النمل|سهل
+327|ن|إسلاميات|نبي سميت سورة في القرآن باسمه|نوح|سهل
+328|ن|إسلاميات|ما يفرض على الزوج للزوجة من المال|نفقة|سهل
+329|ن|علوم|أول من وضع نظرية للجاذبية|نيوتن|سهل
+330|ن|لغة وأدب|الرَّفْض وعدَمُ القَبُول|نفي|سهل
+331|ن|ثقافة عامة|حفرة تحت الأرض لها مدخل ومخرج ليسير فيها الإنسان|النفق|سهل
+332|هـ|علوم|ما هو صوت الحمام؟|هديل|سهل
+333|هـ|تقنية|خدمة بريد إلكتروني مجانية من مايكروسوفت|هوتميل|سهل
+334|هـ|لغة وأدب|يدل على خفاء الصوت وانخفاضه|همس|سهل
+335|هـ|علم نفس|ما يسعى إليه الفرد من أجل تحقيقه|الهدف|سهل
+336|هـ|تقنية|شخص ذو إمكانيات برمجية يستغل ثغرات الشبكات|هكر|سهل
+337|هـ|تاريخ|معاهدة تهدف لوقف الأعمال العدائية خلال الحرب|هدنة|سهل
+338|هـ|إسلاميات|الخروج من أرض الكفر إلى أرض الإسلام|الهجرة|سهل
+339|هـ|لغة وأدب|وصف للشيء المخيف، المفزع، المرعب|هائل|سهل
+340|هـ|رياضة|صفة بين المشي والعدو|هرولة|سهل
+341|هـ|فن وترفيه|شخصية خيالية لصبي ساحر في سلسلة كتب رولنغ|هاري بوتر|سهل
+342|هـ|علم اجتماع|صاحب سلوكيات غير متمدنة وطائشة وبربرية|همجي|سهل
+343|هـ|إسلاميات|عطاء الإنسان ماله إلى غيره بلا عوض|هبة|سهل
+344|هـ|تاريخ|زعيم ألمانيا النازية الذي ولد في النمسا|هتلر|سهل
+345|هـ|علوم|مساحة الأرض التي تساوي 10 آلاف متر مربع|هكتار|سهل
+346|هـ|أمثال|أكمل المثل: "لكل عالم ---"|هفوه|سهل
+347|هـ|لغة وأدب|المنطق الفارغ الذي لا معنى له|هراء|سهل
+348|و|لغة وأدب|ما هو اسم الطين الرقيق؟|وحل|سهل
+349|و|أمثال|أكمل المثل: تعددت الأسباب والموت ----|واحد|سهل
+350|و|تقنية|برنامج مشهور لمعالجة النصوص في جهاز الحاسب الآلي|وورد|سهل
+351|و|طب وصحة|كتلة من الأنسجة ناتجة عن نمو غير طبيعي للخلايا|ورم|سهل
+352|و|ثقافة عامة|ذراع حكومي مسؤول ومختص بتسيير إحدى القطاعات وإدارتها|وزارة|سهل
+353|و|لغة وأدب|بمعنى اللمعان والضياء الخفيف|وميض|سهل
+354|و|علوم|هو قوة جذب الأرض للجسم وهي طريقة لتحديد كمية المادة|وزن|سهل
+355|و|علم نفس|الأشياء التي لا يستطيع المرء أن يتوقف عن التفكير بها|وسواس|سهل
+356|و|علوم|وصف لإتقاد النار وقوة أشعة الشمس|وهج|سهل
+357|و|ثقافة عامة|المكان الذي يرتبط به الشعب ارتباطا تاريخيا طويلاً|وطن|سهل
+358|و|طب وصحة|جميع الوَسَائِل المُتَّخَذَة للحماية مِنَ الأَفْراض|وقايه|سهل
+359|و|تقنية|موسوعة متعددة اللغات مبنية على الويب ذات محتوى حر|ويكيبيديا|سهل
+360|ي|جغرافيا|ما هي عملة الصين؟|اليوان|سهل
+361|ي|علم نفس|شعور يصيب الإنسان كدليل على فقدان الأمل|يأس|سهل
+362|ي|تقنية|موقع ويب يسمح برفع التسجيلات المرئية مجاناً|يوتيوب|سهل
+363|ي|جغرافيا|بقعة من الأرض ذات ماء مالح أو عذب أصغر من المحيط|اليم|سهل
+364|ي|إسلاميات|النبي الذي يسمى إسرائيل|يعقوب|سهل
+365|ي|إسلاميات|قوم محبوسين سيخرجون آخر الزمان|يأجوج ومأجوج|سهل
+366|ي|لغة وأدب|العلم الذي لا شك معه|اليقين|سهل
+367|ي|ثقافة عامة|ما يكون حول العنق من اللباس والهندام|ياقة|سهل
+368|ي|لغة وأدب|نقيض النوم والغفلة|اليقظة|سهل
+369|ي|إسلاميات|سورة تسمى قلب القرآن|يس|سهل
+370|ي|إسلاميات|من صفات الدين الإسلامي|يسر|سهل
+371|ي|علوم|نوع من أنواع الحمام|يمامة|سهل
+372|ي|ثقافة عامة|منظمة الأمم المتحدة للطفولة|يونيسيف|سهل
+373|ي|ثقافة عامة|مسابقة تعتمد على الحظ لكسب مبالغ مالية|يانصيب|سهل
+374|ي|علوم|القناة التي تخرج منها المياه من باطن الأرض|ينبوع|سهل
+375|ي|ثقافة عامة|قارب صغير يستخدم للاسترخاء والترويح|يخت|سهل
+376|ي|جغرافيا|الجزء من القشرة الأرضية الذي لا يغطيه الماء|يابسة|سهل
+377|ا|تاريخ|المدينة التي أمر موسى بني إسرائيل بفتحها|ايلياء|متوسط
+378|ا|إسلاميات|فرقة إسلامية تؤول الصفات وليست بكافرة|اشاعرة|متوسط
+379|ا|تاريخ|عالم رياضيات يوناني ولد في سيراكيوز|ارخميدس|متوسط
+380|ا|لغة وأدب|شاعر جاهلي لقب بـ "ذي القروح"|امرؤ القيس|متوسط
+381|ا|تاريخ|الفيلسوف الذي أطلق عليه لقب المعلم الأول|أرسطو|متوسط
+382|ا|علوم|نبات رائحته تشبه الكافور وله ساق مضلعة|الاقحوان|متوسط
+383|ا|لغة وأدب|الشاب الذي خلا وجهه من الشعر|الامرد|متوسط
+384|ا|لغة وأدب|الرجز نوع من الشعر وتكون أبياته قصيرة|ارجوزة|متوسط
+385|ا|تقنية|منصة مالية سعودية لنشر بيانات وأخبار استثمارية|ارقام|متوسط
+386|ا|لغة وأدب|وصف للون الخيل بمعنى أسود|ادهم|متوسط
+387|ا|رياضة|ما اسم ملعب بايرن ميونخ؟|أليانز ارينا|متوسط
+388|ا|جغرافيا|يرمز لأي مجموعة متقاربة ومتجاورة من الجزر|ارخبيل|متوسط
+389|ا|إسلاميات|جعل وسط الرداء تحت الإبط الأيمن في الطواف|الاضطباع|متوسط
+390|ا|ثقافة عامة|معرض دولي يقام كل 5 سنوات لعرض الإنجازات|اكس بو|متوسط
+391|ب|لغة وأدب|قصيدة شهيرة في مدح النبي لكعب بن زهير|البردة|متوسط
+392|ب|علوم|وحدة قياس كتلة تساوي 0.4536 من كغم|باوند|متوسط
+393|ب|إسلاميات|الشقيق الأوحد للنبي يوسف عليه السلام|بنيامين|متوسط
+394|ب|لغة وأدب|كلمة بمعنى الصحراء|البيداء|متوسط
+395|ب|تاريخ|قبيلة كبيرة من السكان الأصليين لشمال أفريقيا|البربر|متوسط
+396|ب|ثقافة عامة|الحصون والقصور والأبنية العالية|بروج|متوسط
+397|ت|إسلاميات|لقب الصحابي عبد الله بن عباس|ترجمان القرآن|متوسط
+398|ت|إسلاميات|ترك الأسباب بالتقاعس بحجة الاتكال على الله|تواكل|متوسط
+399|ت|تاريخ|ملك اليمن الذي يقال إنه أول من كسى الكعبة|تبع|متوسط
+400|ت|تاريخ|شعب تركي نزحوا للمجر نتيجة الغزو المغولي|التتار|متوسط
+401|ت|علوم|عنصر كيميائي خفيف ومتين ومقاوم للتآكل|تيتانيوم|متوسط
+402|ت|علوم|تدهور خواص المادة نتيجة تفاعل كيميائي مع بيئتها|تأكل|متوسط
+403|ت|لغة وأدب|كلمة بمعنى الحزن|الترح|متوسط
+404|ت|علوم|مخترع صربي اشتهر بتصميم نظام التيار المتردد|تسلا|متوسط
+405|ت|تاريخ|لقب يطلق على ملوك اليمن|تبع|متوسط
+406|ث|جغرافيا|اسم سد مشهور في العراق|الثرثار|متوسط
+407|ث|لغة وأدب|يطلق في اللغة على الجماعة من الناس|ثلة|متوسط
+408|ث|إسلاميات|أول من أرضعت النبي صلى الله عليه وسلم|ثويبة|متوسط
+409|ث|لغة وأدب|في اللغة بمعنى الهلاك والخسران|الثبور|متوسط
+410|ث|علوم|الماء السائل سيلاناً شديداً|ثجاج|متوسط
+411|ث|طب وصحة|مرض يصيب فروة شعر الإنسان|ثعلبة|متوسط
+412|ث|لغة وأدب|وصف للنظر القوي جداً|ثاقب|متوسط
+413|ث|تاريخ|قبيلة عربية تقيم في مدينة الطائف منذ ما قبل الإسلام|ثقيف|متوسط
+414|ث|علوم|الأسنان التي تقع في مقدمة الفم|ثنايا|متوسط
+415|ث|لغة وأدب|فقدان المرأة لولدها|الثكل|متوسط
+416|ث|لغة وأدب|بمعنى الأرض أو التراب|الثرى|متوسط
+417|ث|فلك|عنقود نجمي مفتوح يقع في كوكبة الثور|الثريا|متوسط
+418|ج|إسلاميات|اسم الصحابي المكنى بأبي ذر الغفاري|جندب بن جنادة|متوسط
+419|ج|لغة وأدب|أهجى شعراء العرب|جرير|متوسط
+420|ج|علوم|العلم الذي يعنى بطبقات الأرض|جيولوجيا|متوسط
+421|ج|لغة وأدب|اسم من أسماء الصخر|جلمود|متوسط
+422|ج|جغرافيا|مكان في مجرى النهر فيه حجارة تشتد فيها السرعة|الجندل|متوسط
+423|ج|علوم|شكل من تشكل المنحدرات ينتج عن التعرية الصخرية|جرف|متوسط
+424|ج|طب وصحة|بروز غير طبيعي لكرة العين|الجحوظ|متوسط
+425|ج|لغة وأدب|قطعة من النار|جذوة|متوسط
+426|ح|علوم|أضخم الحيوانات اللافقارية|الحبار|متوسط
+427|ح|جغرافيا|المكان الذي كانت تسكنه "إرم ذات العماد"|حضرموت|متوسط
+428|ح|ثقافة عامة|المطبوعة التي تصدر كل عام|حولية|متوسط
+429|ح|إسلاميات|مرور عام كامل على امتلاك المال كشرط للزكاة|الحول|متوسط
+430|د|لغة وأدب|العمل الجاد والمستمر يسمى|دؤوب|متوسط
+431|د|جغرافيا|فتحة طبيعية في الأرض يمكن للإنسان الدخول فيها|دحل|متوسط
+432|د|علوم|مطر يدوم في سكون بلا رعد ولا برق|ديمة|متوسط
+433|د|ثقافة عامة|نسيج حرير أصيل ملون وهو لفظ فارسي معرب|ديباج|متوسط
+434|د|لغة وأدب|وصف للمصيبة الشديدة جداً|داهية|متوسط
+435|د|علم نفس|حالة شخص لم يعد يدري ماذا يفعل من نشوة|دوار|متوسط
+436|د|لغة وأدب|ماء لم ينزل من السماء ولم يخرج من الأرض|دموع|متوسط
+437|د|تقنية|جزء من الويب لا يفهرس في المحركات القياسية|ديب ويب|متوسط
+438|د|تاريخ|أقدم آلة في العالم لاستخراج المياه تعود للسومريين|الدلو|متوسط
+439|ذ|إسلاميات|أكمل الآية: (هو الذي جعل لكم الأرض ----)|ذلولا|متوسط
+440|ذ|لغة وأدب|الشخص المحترم اللبق والرزين في تصرفاته|ذرب|متوسط
+441|ذ|تاريخ|معركة انتصر فيها العرب على الفرس في الجاهلية|ذي قار|متوسط
+442|ذ|لغة وأدب|أفرط في النُّضوج بحيث صار لُبّه رخوًا|ذبل|متوسط
+443|ذ|فن وترفيه|مغني وكاتب ومنتج كندي مشهور|ذا ويكند|متوسط
+444|ذ|لغة وأدب|هو كل ما استترت به|ذرا|متوسط
+445|ذ|علوم|تغير متكرر لقياس ما حول قيمة مركزية|ذبذبة|متوسط
+446|ذ|رياضة|الإبل المخصصة والمستخدمة في سباقات الهجن|ذلول|متوسط
+447|ذ|لغة وأدب|هو القبيح من كل شيء|ذلول|متوسط
+448|ر|لغة وأدب|وصف للشيء الذي يمكن القول بصحته دون تأكيد مطلق|راجح|متوسط
+449|ر|لغة وأدب|في اللغة بمعنى الاستقرار والثبات|راسخ|متوسط
+450|ر|تاريخ|بماذا يعرف اسم فرعون لدى غير المسلمين|رمسيس الثاني|متوسط
+451|ر|تقنية|نوع تخزين في الحاسوب لا يمكن تحرير معلوماته|ROM|متوسط
+452|ر|إسلاميات|بماذا يسمون عُبّاد النصارى؟|رهبان|متوسط
+453|ر|إسلاميات|ما هي السورة التي تسمى عروس القرآن|الرحمن|متوسط
+454|ر|طب وصحة|علاج يستخدم لحب الشباب العقدي الشديد|روكتان|متوسط
+455|ر|لغة وأدب|تِعداد خِصال الميت مع التفجُّع عليه|رثاء|متوسط
+456|ر|لغة وأدب|حُسْن وبهاء وإشراق|رونق|متوسط
+457|ر|لغة وأدب|رَقَبَ، تَرَبَّصَ|رصد|متوسط
+458|ر|علوم|نوع من الأشعة الحديثة تصور بالألوان|رنين مغناطيسي|متوسط
+459|ز|علوم|ما معنى كلمة بترول؟|زيت الصخر|متوسط
+460|ز|علوم|ما بين مفصل الكوع والكتف في جسم الإنسان|زند|متوسط
+461|ز|تاريخ|من القبائل المشهورة في أفريقيا بكلمة واحدة|الزولو|متوسط
+462|ز|إسلاميات|الملائكة المكلفة بدفع أهل النار إليها|الزبانية|متوسط
+463|ز|علوم|حجر كريم يشبه الزمرد وله ألوان كثيرة|زبرجد|متوسط
+464|ز|إسلاميات|من فرق الشيعة وهم أقرب الفرق للسنة|الزيدية|متوسط
+465|ز|علوم|حجر كريم شفاف شديد الخضرة|الزمرد|متوسط
+466|ز|إسلاميات|من أول من سل سيفاً في الإسلام؟|الزبير بن العوام|متوسط
+467|ز|لغة وأدب|المنع أو المنع بالتهديد|الزجر|متوسط
+468|ز|علوم|عمود دوراني من جزيئات الغبار يرتفع من الأرض|زوبعه|متوسط
+469|ز|إسلاميات|من علامات الساعة الصغرى التي وقعت|زخرفه المساجد|متوسط
+470|ز|إسلاميات|مرادف للمنافق الذي يعتقد الإلحاد ويخفيه|زنديق|متوسط
+471|ز|علوم|من أنواع الخشب وأجودها ويصنع منه الأثاث|الزان|متوسط
+472|ز|جغرافيا|أكبر مدينة من حيث عدد السكان في سويسرا|زيورخ|متوسط
+473|ز|تاريخ|زوجة هارون الرشيد عرفت بأعمال الإحسان|زبيدة|متوسط
+474|س|فن وترفيه|منصة توزيع ألعاب رقمية طورتها شركة فالف|ستيم|متوسط
+475|س|لغة وأدب|توافق الفاصلتين في الحرف الأخير ويكون في النثر|السجع|متوسط
+476|س|طب وصحة|فقدان القدرة على التحكم في المثانة|سلس البول|متوسط
+477|س|فن وترفيه|فن غنائي شعبي سعودي من الشعر النبطي|سامري|متوسط
+478|س|إسلاميات|ضرب من الثياب الخضر من القَزّ|سندس|متوسط
+479|س|إسلاميات|العمل لأجل سماع الناس كالقراءة والذكر|سمعة|متوسط
+480|س|إسلاميات|العسكر الذي لم يحضره النبي وقاده صحابي|سرية|متوسط
+481|س|تقنية|لقب مؤسس العملة الرقمية "بتكوين"|ساتوشي|متوسط
+482|س|رياضة|من الأندية التي حققت دوري أبطال أوروبا|سيلتيك|متوسط
+483|س|فن وترفيه|المرأة الأكثر متابعة في مواقع التواصل الاجتماعي|سيلينا قوميز|متوسط
+484|ش|لغة وأدب|هو الطريد الذي لا مأوى له|الشريد|متوسط
+485|ش|فكر وسياسة|مذهب إلحادي ينكر وجود الله ويعتبر المادة أساس كل شيء|الشيوعية|متوسط
+486|ش|لغة وأدب|الخصام والقطيعة بين فرد أو جماعة|شقاق|متوسط
+487|ش|ثقافة عامة|بمعنى قطع الزوائد وقلمها|شذب|متوسط
+488|ش|لغة وأدب|جماعة قليلة من النَّاس|شرذمه|متوسط
+489|ش|علوم|غشاء واقٍ تنسجه الحشرات حولها لتحتمي|شرنقه|متوسط
+490|ش|جغرافيا|مدينة تسمى "عروس الربع الخالي" في نجران|شرورة|متوسط
+491|ش|لغة وأدب|كلمة تعني الاختلاف الشاسع في المقارنة|شتان|متوسط
+492|ش|ثقافة عامة|من أخطر الكتب بالعالم مؤلفه أحمد البوني|شمس المعارف|متوسط
+493|ص|علوم|ذاكرة تسجل أسرار ظروف الرحلة في الطائرة|الصندوق الأسود|متوسط
+494|ص|لغة وأدب|يطلق على النخبة وخيار الناس|الصفوة|متوسط
+495|ص|إسلاميات|قياس للحجم يبلغ حوالي 2512 مليلتر|صاع|متوسط
+496|ص|جغرافيا|الدولة التي عاصمتها بلغراد|صربيا|متوسط
+497|ص|ثقافة عامة|مبنى مجهز لتخزين الحبوب وتحميلها وتفريغها|صومعه|متوسط
+498|ص|لغة وأدب|بماذا يسمى الذي لا مال له|صعلوك|متوسط
+499|ص|قانون|عقد وُضِعَ لرفع المُنازعة|الصلح|متوسط
+500|ص|لغة وأدب|وصف بمعنى قاسٍ شديد|صارم|متوسط
+501|ص|لغة وأدب|وصف بمعنى قويّ شجاع|صنديد|متوسط
+502|ص|لغة وأدب|صَوْت احتكاك يُحْدِثُه جِسْم يُقَاوِم شَدًّا وضَغْطًا|صرير|متوسط
+503|ص|لغة وأدب|وصف يعني الاضطراب والتفريق والضياع|صياع|متوسط
+504|ص|تاريخ|بمعنى حملة في الحرب|الصولة|متوسط
+505|ص|قانون|المعتدي على غيره بغير حق لسرقة أو قتل|صائل|متوسط
+506|ض|لغة وأدب|تصحيح الكتاب وتدقيقه وتشكيله|ضبط|متوسط
+507|ض|لغة وأدب|كلمة مرادفة للحقد|ضغينة|متوسط
+508|ض|علوم|حيوانات مفترسة تهجم ليس فقط للغذاء بل لتوحشها|ضواري|متوسط
+509|ض|إسلاميات|حفظ الدين والنفس والعقل والعرض والمال|الضروريات الخمس|متوسط
+510|ض|تاريخ|حَرْبٌ طَاحِنَةٌ شَدِيدَةٌ، مُهْلِكَةٌ|ضروس|متوسط
+511|ض|لغة وأدب|مصطلح يشير إلى صعوبة العيش|ضنك|متوسط
+512|ط|إسلاميات|من هو أول تابعي فسر القرآن؟|الطبري|متوسط
+513|ط|علم اجتماع|نظام اجتماعي يعتمد على الفصل بين أفراد المجتمع|طبقية|متوسط
+514|ط|جغرافيا|البحيرة التي سيشربها يأجوج ومأجوج في آخر الزمان|طبرية|متوسط
+515|ط|ثقافة عامة|ما يتعذر فهمه وفك رموزه|طلاسم|متوسط
+516|ط|ثقافة عامة|شعوب يضع الرجال على وجوههم لثاما أسود أو أزرق طيلة الوقت|الطوارق|متوسط
+517|ط|لغة وأدب|ما يكون خارقا للعادة يتضمن الحسن واللطافة|طرفه|متوسط
+518|ط|جغرافيا|مدينة تركية تقع في شمال شرق تركيا على ساحل البحر الأسود|طرابزون|متوسط
+519|ط|تاريخ|حركة إسلامية سياسية مسلحة تكونت في باكستان بقيادة الملا عمر|طالبان|متوسط
+520|ط|إسلاميات|اسم من أسماء يوم القيامة ذكر في القرآن|الطامة|متوسط
+521|ط|تاريخ|نخبة من فرسان الجيش تكون في مقدمة الجيش|طليعه|متوسط
+522|ط|علوم|الجهاز المستعمل في عملية تخصيب اليورانيوم|الطرد المركزي|متوسط
+523|ع|تاريخ|قافلة الجمال المحملة بالبضائع والسلع|عير|متوسط
+524|ع|تاريخ|من أحفاد نوح عليه السلام وإليه تنسب العرب|عدنان|متوسط
+525|ع|تاريخ|معركة بين المسلمين والتتار بقيادة قطز|عين جالوت|متوسط
+526|ع|لغة وأدب|شاعر الغزل الفصيح الذي يصف نفسه بالمعشوق|عمر بن أبي ربيعة|متوسط
+527|ع|تاريخ|أحد أسواق شبه الجزيرة الكبرى بالقرب من الطائف|عكاظ|متوسط
+528|ع|ثقافة عامة|طائر خيالي يسمى بطائر النار|العنقاء|متوسط
+529|ع|ثقافة عامة|ما يحمل التمر من النخل كعنقود العنب|عرجون|متوسط
+530|ع|تاريخ|قائد جيوش أمر بمحاربة المرتدين في عهد أبي بكر|عكرمه|متوسط
+531|ع|ثقافة عامة|الأب الروحي في المسيحية|عراب|متوسط
+532|ع|علوم|وحدة قياس سرعة السفن|العقدة|متوسط
+533|غ|إسلاميات|من أسماء يوم القيامة ورد في القرآن الكريم|الغاشية|متوسط
+534|غ|إسلاميات|مجاوزة الأمر المحدود|الغلو|متوسط
+535|غ|لغة وأدب|تلون السماء بعد غروب الشمس|الغسق|متوسط
+536|غ|علوم|هو السحاب الأبيض|الغمام|متوسط
+537|غ|جغرافيا|دولة أفريقية عاصمتها كوناكري|غينيا|متوسط
+538|غ|لغة وأدب|وقت ما بين الفجر وطلوع الشَّمْس|الغدو|متوسط
+539|غ|إسلاميات|حيوان نهى النبي عن التشبه به وقت الصلاة|الغراب|متوسط
+540|غ|ثقافة عامة|إحدى قبائل الأزد تقع ديارهم في منطقة الباحة|غامد|متوسط
+541|غ|لغة وأدب|بمعنى الخصم|غريم|متوسط
+542|غ|إسلاميات|نوع من أنواع الشهداء|الغريق|متوسط
+543|غ|لغة وأدب|أول ظلمة الليل بعد الغروب|غسق|متوسط
+544|غ|إسلاميات|الأخذ من الغنيمة سراً قبل قسمتها|غلول|متوسط
+545|ف|جغرافيا|أكبر بحيرة نهرية في العالم|فكتوريا|متوسط
+546|ف|لغة وأدب|الفقر وقلة ذات اليد والشح|الفاقة|متوسط
+547|ف|طب وصحة|مرض في باطن الجسم يعالج بعملية جراحية|الفتاق|متوسط
+548|ف|إسلاميات|طريقة موت كثرت في آخر الزمان|الفجأة|متوسط
+549|ف|لغة وأدب|علم الكلام والمنطق|الفلسفة|متوسط
+550|ف|ثقافة عامة|عيد من أعياد النصارى|الفصح|متوسط
+551|ف|علوم|الجزء المأخوذ من الكبد|فلذة|متوسط
+552|ف|جغرافيا|صَحْراء واسِعَة لا ماء فيها|فلاة|متوسط
+553|ف|ثقافة عامة|الجزء المسؤول عن إيصال الشرارة للذخيرة|فتيل|متوسط
+554|ف|جغرافيا|مقياس مسافة قديم يعادل 4 إلى 6 كم|فرسخ|متوسط
+555|ف|رياضة|أيقونة نادي تشيلسي الإنجليزي|فرانك لامبارد|متوسط
+556|ف|جغرافيا|مدينة عراقية مشهورة بالمعارك العسكرية|فلوجه|متوسط
+557|ف|لغة وأدب|بماذا تسمى الإصابة بالرأس؟|الفلقه|متوسط
+558|ق|لغة وأدب|الفراسة في تتبع الأثر ومعرفة المسارات|القيافه|متوسط
+559|ق|ثقافة عامة|المسمى الذي يطلق على غرفة القيادة في السفينة|قمره|متوسط
+560|ق|إسلاميات|ما اسم ناقة النبي صلى الله عليه وسلم؟|القصواء|متوسط
+561|ق|تاريخ|قائد معركة عين جالوت|قطز|متوسط
+562|ق|تاريخ|حركة جهادية أسست في أغسطس 1988|القاعدة|متوسط
+563|ق|جغرافيا|دولة جزيرية في البحر المتوسط اقتصادها متقدم|قبرص|متوسط
+564|ق|إسلاميات|ميقات أهل نجد وشرق المملكة|قرن المنازل|متوسط
+565|ق|فن وترفيه|حيوان خرافي جلده الخارجي من حجارة|قولم|متوسط
+566|ق|ثقافة عامة|صبغة تستخدم في صبغ الشعر بألوان متعددة|قرمز|متوسط
+567|ق|إسلاميات|إلحاق حكم الأصل للفرع لاشتراكهما في العلة|قياس|متوسط
+568|ق|تاريخ|أغلى قطعة أثرية في العالم|قناع توت عنخ آمون|متوسط
+569|ك|تاريخ|مدرج روماني عملاق يقع في وسط مدينة روما|الكوليسيوم|متوسط
+570|ك|جغرافيا|أعلى قمة جبل في أفريقيا|كاليمنجارو|متوسط
+571|ك|رياضة|نادي سعودي من الدرجة الثانية|الكوكب|متوسط
+572|ك|علوم|ما ترعاه الماشية من عشب أخضر أو يابس|كلأ|متوسط
+573|ك|لغة وأدب|سقطة، زلة، عثرة، هفوة|كبوة|متوسط
+574|ك|إسلاميات|اسم عين في الجنة|كافور|متوسط
+575|ك|لغة وأدب|الذات والوجود|كيان|متوسط
+576|ك|إسلاميات|أكبر طوائف المسيحية ومركزها الفاتيكان|الكاثوليك|متوسط
+577|ك|علم نفس|الجاذبية المقنعة أو السحر الذي يلهم الآخرين|كاريزما|متوسط
+578|ك|لغة وأدب|مرحلة عمرية تعني مسن أو كبير في العمر|كهل|متوسط
+579|ك|علوم|اسم آخر يطلق على فطر الفقع|كمأه|متوسط
+580|ك|تاريخ|ملك الفرس في عهد النبي محمد|كسرى|متوسط
+581|ل|لغة وأدب|الإشارة بالعين ونحوها للمخاطبة والاستهزاء|اللمز|متوسط
+582|ل|إسلاميات|من أوصاف بقرة بني إسرائيل كما وردت في القرآن الكريم|لا شية فيها|متوسط
+583|ل|ثقافة عامة|حديدةً تُوضع في فم الحصان أو البَغْل أو الحمار لقيادتها|لجام|متوسط
+584|ل|أعمال|فن وعلم إدارة تدفق البضائع والطاقة والمعلومات والموارد من الإنتاج إلى السوق|اللوجستية|متوسط
+585|ل|علوم|العملية العكسية للدوال الأسية|لوغارتميات|متوسط
+586|ل|إسلاميات|ما يجده الإنسان في الأرض من مال ويأخذه بقصد رده لصاحبه أو استملاكه|لقطة|متوسط
+587|ل|لغة وأدب|في اللغة مرادف لكلمة تكلم|لفظ|متوسط
+588|ل|فكر وسياسة|فئة تَرْمي إلى التَّحَرُّر السِّيَاسي والاقتصاديّ|الليبرالية|متوسط
+589|ل|ثقافة عامة|أكبر شركة مستحضرات تجميل في العالم وهي شركة فرنسية|لوريال|متوسط
+590|ل|لغة وأدب|يعرف الهزيع على أنه جزء من ماذا|الليل|متوسط
+591|م|علوم|آلة تستخدم لتشكيل المعادن عن طريق الدوران|مخرطه|متوسط
+592|م|لغة وأدب|أرض واسعة ذات نبات ومرعى للدواب|مروج|متوسط
+593|م|إسلاميات|كلمة وردت في سياق المحرمات من الأطعمة|المتردية|متوسط
+594|م|علوم|موقع يعد من أجل مراقبة الأحداث الكونية|مرصد|متوسط
+595|م|فن وترفيه|الحرب الأشهر في أنمي "ون بيس"|المارين فورد|متوسط
+596|م|علوم|تطلق في اللغة بمعنى العين|مقلة|متوسط
+597|ن|لغة وأدب|الكلام الفني الجميل الملقى بأسلوب لا يحكمه النظم|النثر|متوسط
+598|ن|علم نفس|اِفْتِتان المرء بذاته وإعجابه بها دون سواها|نرجسية|متوسط
+599|ن|لغة وأدب|الشخص العفيف المصون الطاهر عن كل مكروه|نزيه|متوسط
+600|ن|تاريخ|من الأربعة الذين ملكوا الأرض|النمرود|متوسط
+601|ن|إسلاميات|السورة التي ذكرت فيها حادثة الإفك وتبرئة عائشة|النور|متوسط
+602|ن|علوم|أوراقها سامة تُبعد القوارض عنها ولها زهور جميلة|نرجس|متوسط
+603|ن|طب وصحة|مرض التهاب مفاصل يصيب غالباً إصبع القدم الأكبر|نقرص|متوسط
+604|ن|إسلاميات|الوسائد التي يتكئ عليها أهل الجنة|نمارق|متوسط
+605|ن|لغة وأدب|الْكُرْهُ، الإِعْرَاضُ، التَّبَاعُدُ|نفور|متوسط
+606|ن|ثقافة عامة|أداة استعملها النصارى قديماً للإعلان عن الصلاة|ناقوس|متوسط
+607|ن|إسلاميات|من عرفوا بكثرة الزهد والابتعاد عن الدنيا|النساك|متوسط
+608|ن|تاريخ|أين ولد أدولف هتلر؟|النمسا|متوسط
+609|هـ|أعمال|الفرق بين إيرادات المبيعات وتكاليف الإنتاج|هامش الربح|متوسط
+610|هـ|علوم|الطاقة المحيطة بجسم الإنسان والنبات|الهالة|متوسط
+611|هـ|طب وصحة|مرض نفسي تظهر فيه اضطرابات انفعالية وحسية|هستيريا|متوسط
+612|هـ|إسلاميات|ملك من ملكين نزلا في بابل وأُنزِل عليهما السحر|هاروت|متوسط
+613|هـ|جغرافيا|الموطن الأصلي لجوز الهند|هاواي|متوسط
+614|هـ|لغة وأدب|في اللغة هو خرق الستر عما وراءه|هتك|متوسط
+615|هـ|فن وترفيه|مدرسة السحر في سلسلة هاري بوتر|هوغوورتس|متوسط
+616|هـ|علوم|وحدة التردد تعادل دورة في الثانية|هيرتز|متوسط
+617|هـ|لغة وأدب|شدة الحر في نصف النهار|الهجير|متوسط
+618|هـ|علوم|ما هو اسم صوت الرعد؟|هزيم|متوسط
+619|هـ|جغرافيا|عاصمة كوبا|هافانا|متوسط
+620|و|إسلاميات|حيوان كان ينفخ في النار على إبراهيم عليه السلام وفي قتله أجر|الوزغ|متوسط
+621|و|فلك|من النجوم الفلكية عند العرب القدماء وإلى اليوم|الوسم|متوسط
+622|و|لغة وأدب|في اللغة هو الحلم والرزانة|الوقار|متوسط
+623|و|لغة وأدب|ضَعُفَ أو فَقَدَ نَشَاطَه وقواه|وهن|متوسط
+624|و|لغة وأدب|حزن شديد جدا يكاد يذهب العقل|الوله|متوسط
+625|و|إسلاميات|محبة المؤمنين ونصرتهم وبغض الكافرين ومعاداتهم|الولاء|متوسط
+626|و|لغة وأدب|بماذا يسمى أول ما تراه أو أول شيء؟|وهله|متوسط
+627|و|علوم|بماذا يسمى أكبر شريان في جسم الإنسان|وتين|متوسط
+628|و|علوم|أحبال ليفية سميكة تربط العضلات بالعظم|وتر|متوسط
+629|و|جغرافيا|بلد يعدّ جزءاً من المملكة المتحدة وجزيرة بريطانيا العظمى|ويلز|متوسط
+630|و|إسلاميات|الصدقة الأبدية التي تجعل في سبيل الله|وقف|متوسط
+631|و|تاريخ|صَدْمة الحَرْب والقتال|وقيعه|متوسط
+632|و|علم نفس|كل ما يتصوره الإنسان في عقله وتراه عيناه وهو غير صحيح|وهم|متوسط
+633|ي|تاريخ|من أبناء نوح عليه السلام|يافث|متوسط
+634|ي|لغة وأدب|من شارف الاحتلام وهو دون المراهق|يافع|متوسط
+635|ي|إسلاميات|ميقات أهل اليمن وجنوب المملكة|يلملم|متوسط
+636|ي|تاريخ|معركة عام 15 هـ بين المسلمين والروم|اليرموك|متوسط
+637|ي|إسلاميات|النبي الذي قال عنه النبي "ما من أحد إلا أخطأ إلا..."|يحيى|متوسط
+638|ي|علوم|وحدة قياس للأطوال تتكون من 3 أقدام|يارده|متوسط
+639|ي|إسلاميات|الشجر الذي أنبته الله لنبيه يونس عليه السلام|اليقطين|متوسط
+640|ي|فكر وسياسة|تطلق على الشخص الذي يعتنق أفكاراً شيوعية|يساري|متوسط
+641|ي|تاريخ|من كان خليفة المسلمين وقت مقتل الحسين؟|يزيد بن معاوية|متوسط
+642|ي|علوم|معدن مهم لتنظيم الهرمونات وتطور الجنين|يود|متوسط
+643|ي|لغة وأدب|اسم بنت فارسي يعني القدرة والشجاعة|يارا|متوسط
+644|ي|جغرافيا|عاصمة دولة الكاميرون|ياوندي|متوسط
+645|ع|علوم|ماذا يسمى ذكر الضفدع؟|العلجوم|صعب
+646|ع|لغة وأدب|يطلق على المرأة المتحببة إلى زوجها|عروب|صعب
+647|ع|لغة وأدب|علم يعرف به صحيح أوزان الشعر العربي من فاسدها|العروض|صعب
+648|ع|إسلاميات|صحابي أخبره النبي أنه من الـ70 ألف الداخلين الجنة بلا حساب|عكاشه|صعب
+649|ع|علوم|شجر ينبت في الأراضي الجافة ويعيش على القليل من الرطوبة|عوشز|صعب
+650|غ|لغة وأدب|لفظ يقصد به الزمن الماضي شديد القدم|الغابر|صعب
+651|غ|إسلاميات|وصف لأمة محمد يوم القيامة من أثر الوضوء|غرا|صعب
+652|غ|إسلاميات|الجبال الطوال السود|غرابيب|صعب
+653|غ|إسلاميات|نوع من أنواع البيع المحرمة في الشريعة الإسلامية|الغرر|صعب
+654|ف|طب وصحة|سحب الدم من الجسم قديماً للشفاء|الفصد|صعب
+655|ق|إسلاميات|فئة تؤمن أن كل إنسان خالق لفعله بإرادته|القدرية|صعب
+656|ق|لغة وأدب|اسم من أسماء الأسد ورد ذكره في القرآن|قسورة|صعب
+657|ك|لغة وأدب|إمام الكوفيين في النحو ومؤسس مدرستهم|الكسائي|صعب
+658|ل|لغة وأدب|لهب النار الخالص الذي لا دخان فيه|لظى|صعب
+659|ل|علوم|مجموعة مِن النسيج الضام تقع إما أسفل الجلد مباشرة|اللفائف|صعب
+660|ن|لغة وأدب|ما معنى اسم جعفر|النهر الصغير|صعب
+661|ن|إسلاميات|لقب أطلقه ورقة بن نوفل على جبريل عليه السلام|الناموس|صعب
+662|و|لغة وأدب|بماذا تسمى سُوء العَاقِبَة|وبال|صعب
+663|و|لغة وأدب|الدَّغْسَة، مَوْضِع القدم ونحوه|وطأه|صعب
+`;
+
+    // تحويل البيانات النصية إلى مصفوفة كائنات منظمة
+    const ALL_QUESTIONS = RAW_QUESTIONS_DATA.trim().split('\n').map(line => {
+      const [id, letter, category, question, answer, difficulty] = line.split('|');
+      return {
+        id: Number(id),
+        letter: letter.trim(),
+        category: category.trim(),
+        question: question.trim(),
+        answer: answer.trim(),
+        difficulty: difficulty.trim()
+      };
+    });
+
+    // =========================================================================
+    // حالة اللعبة والمتغيرات العامة
+    // =========================================================================
+    let selectedLevel = 'الكل';
+    let useTimer = true;
+    let soundEnabled = true;
+    let players = [];
+    let questionPool = [];
+    let askedHistory = [];
+    let historyIndex = -1;
+    let currentQuestion = null;
+
+    // متغيرات المؤقت
+    const QUESTION_DURATION = 30;
+    let timeLeft = QUESTION_DURATION;
+    let timerInterval = null;
+    let isTimerPaused = false;
+
+    // ألوان فقاعات اللاعبين المتناغمة مع الثيم
+    const BUBBLE_COLORS = [
+      { bg: '#F3E5AB', border: '#D4BE6A' },
+      { bg: '#F7D3BA', border: '#DF9E73' },
+      { bg: '#CBE4E9', border: '#8ABBC4' },
+      { bg: '#DDD6F3', border: '#B2A4DF' },
+      { bg: '#D5E8D4', border: '#97C495' },
+      { bg: '#FCE1E4', border: '#E4A8AF' }
+    ];
+
+    // =========================================================================
+    // التنقل بين الشاشات (الافتتاحية -> الإعداد -> اللعب -> التتويج)
+    // =========================================================================
+    function goToWelcomeScreen() {
+      stopTimer();
+      stopConfetti();
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('winner-screen').classList.add('hidden');
+      document.getElementById('game-header-controls').classList.add('hidden');
+      document.getElementById('welcome-screen').classList.remove('hidden');
+    }
+
+    function openSetupScreen() {
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('winner-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-header-controls').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      renderPlayerInputs();
+    }
+
+    // =========================================================================
+    // المؤثرات الصوتية عبر Tone.js
+    // =========================================================================
+    function playSound(type) {
+      if (!soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        const synth = new Tone.Synth().toDestination();
+        const now = Tone.now();
+        if (type === 'point') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('G5', '16n', now + 0.08);
+        } else if (type === 'hint') {
+          synth.triggerAttackRelease('E4', '16n', now);
+        } else if (type === 'answer') {
+          synth.triggerAttackRelease('A4', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+        } else if (type === 'tick') {
+          synth.triggerAttackRelease('C4', '32n', now);
+        } else if (type === 'timeout') {
+          synth.triggerAttackRelease('F3', '8n', now);
+          synth.triggerAttackRelease('C3', '4n', now + 0.15);
+        } else if (type === 'win') {
+          synth.triggerAttackRelease('C5', '8n', now);
+          synth.triggerAttackRelease('E5', '8n', now + 0.12);
+          synth.triggerAttackRelease('G5', '8n', now + 0.24);
+          synth.triggerAttackRelease('C6', '4n', now + 0.36);
+        }
+      } catch (e) {
+        // تجاهل أخطاء الصوت في حال عدم التفاعل المسبق
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? 'الصوت: مفعل' : 'الصوت: مكتوم';
+      showToast(soundEnabled ? 'تم تفعيل الصوت' : 'تم كتم الصوت');
+    }
+
+    // إشعار مخصص بديل alert()
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // وظائف شاشة الإعدادات
+    // =========================================================================
+    function selectLevel(level, btnElement) {
+      selectedLevel = level;
+      document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('level-selected'));
+      btnElement.classList.add('level-selected');
+    }
+
+    function setTimerOption(enabled) {
+      useTimer = enabled;
+      const onBtn = document.getElementById('timer-on-btn');
+      const offBtn = document.getElementById('timer-off-btn');
+      if (enabled) {
+        onBtn.className = 'p-3 rounded-xl font-bold text-lg border-2 border-[#314E47] bg-[#314E47] text-white transition cursor-pointer';
+        offBtn.className = 'p-3 rounded-xl font-bold text-lg border-2 border-[#D5CBBF] bg-white text-black transition cursor-pointer';
+      } else {
+        offBtn.className = 'p-3 rounded-xl font-bold text-lg border-2 border-[#314E47] bg-[#314E47] text-white transition cursor-pointer';
+        onBtn.className = 'p-3 rounded-xl font-bold text-lg border-2 border-[#D5CBBF] bg-white text-black transition cursor-pointer';
+      }
+    }
+
+    function changePlayerCount(delta) {
+      const input = document.getElementById('player-count-input');
+      let val = parseInt(input.value, 10) || 2;
+      val = Math.max(1, Math.min(20, val + delta));
+      input.value = val;
+      renderPlayerInputs();
+    }
+
+    function renderPlayerInputs() {
+      const input = document.getElementById('player-count-input');
+      let count = parseInt(input.value, 10);
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 20) {
+        count = 20;
+        input.value = 20;
+      }
+
+      const container = document.getElementById('players-names-grid');
+      const existingValues = Array.from(container.querySelectorAll('input')).map(inp => inp.value);
+
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const savedName = existingValues[i] !== undefined ? existingValues[i] : '';
+        const div = document.createElement('div');
+        div.className = 'flex items-center bg-[#F7F3EE] border-2 border-[#D5CBBF] rounded-xl px-3 py-2 focus-within:border-[#D96B27]';
+        div.innerHTML = `
+          <span class="w-7 h-7 rounded-full bg-[#314E47] text-white text-sm font-bold flex items-center justify-center ml-2 shrink-0">${i + 1}</span>
+          <input
+            type="text"
+            placeholder="لاعب ${i + 1}"
+            value="${savedName}"
+            class="w-full bg-transparent text-lg font-bold text-black focus:outline-none"
+          />
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    // =========================================================================
+    // بدء اللعبة وإدارة الأسئلة (سابق - تالي - عدم تكرار)
+    // =========================================================================
+    function startGame() {
+      const nameInputs = document.querySelectorAll('#players-names-grid input');
+      players = Array.from(nameInputs).map((inp, idx) => ({
+        id: idx,
+        name: inp.value.trim() || `لاعب ${idx + 1}`,
+        score: 0,
+        color: BUBBLE_COLORS[idx % BUBBLE_COLORS.length]
+      }));
+
+      if (players.length === 0) {
+        showToast('يرجى إدخال لاعب واحد على الأقل');
+        return;
+      }
+
+      const filtered = selectedLevel === 'الكل'
+        ? [...ALL_QUESTIONS]
+        : ALL_QUESTIONS.filter(q => q.difficulty === selectedLevel);
+
+      questionPool = shuffleArray(filtered);
+      askedHistory = [];
+      historyIndex = -1;
+      currentQuestion = null;
+
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('winner-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('game-header-controls').classList.remove('hidden');
+
+      const timerContainer = document.getElementById('timer-container');
+      if (useTimer) {
+        timerContainer.classList.remove('hidden');
+      } else {
+        timerContainer.classList.add('hidden');
+      }
+
+      renderPlayerBubbles();
+      nextQuestion();
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderQuestionAtHistoryIndex(idx) {
+      const q = askedHistory[idx];
+      if (!q) return;
+
+      currentQuestion = q;
+      historyIndex = idx;
+
+      document.getElementById('question-counter').textContent = historyIndex + 1;
+      document.getElementById('remaining-counter').textContent = questionPool.length;
+
+      document.getElementById('q-category').textContent = q.category;
+      document.getElementById('q-difficulty').textContent = `المستوى: ${q.difficulty}`;
+      document.getElementById('q-text').textContent = q.question;
+      document.getElementById('q-letter').textContent = q.letter;
+      document.getElementById('q-answer').textContent = q.answer;
+
+      document.getElementById('hint-display').classList.add('hidden');
+      document.getElementById('answer-display').classList.add('hidden');
+
+      const prevBtn = document.getElementById('prev-question-btn');
+      prevBtn.disabled = historyIndex <= 0;
+
+      if (useTimer) {
+        resetQuestionTimer();
+      }
+    }
+
+    function nextQuestion() {
+      stopTimer();
+
+      // إذا كان المستخدم قد رجع لأسئلة سابقة في التاريخ، يتقدم في التاريخ أولاً
+      if (historyIndex < askedHistory.length - 1) {
+        renderQuestionAtHistoryIndex(historyIndex + 1);
+        return;
+      }
+
+      // سحب سؤال جديد غير مكرر من المجموعة المتبقية
+      if (questionPool.length === 0) {
+        showToast('انتهت جميع الأسئلة في هذا المستوى، جاري تتويج الفائز');
+        setTimeout(endGameAndCrown, 1000);
+        return;
+      }
+
+      const nextQ = questionPool.pop();
+      askedHistory.push(nextQ);
+      renderQuestionAtHistoryIndex(askedHistory.length - 1);
+    }
+
+    function previousQuestion() {
+      if (historyIndex <= 0) {
+        showToast('هذا هو السؤال الأول في الجولة');
+        return;
+      }
+      stopTimer();
+      renderQuestionAtHistoryIndex(historyIndex - 1);
+    }
+
+    function revealHint() {
+      const hintBox = document.getElementById('hint-display');
+      if (hintBox.classList.contains('hidden')) {
+        hintBox.classList.remove('hidden');
+        playSound('hint');
+      }
+    }
+
+    function revealAnswer() {
+      const ansBox = document.getElementById('answer-display');
+      if (ansBox.classList.contains('hidden')) {
+        ansBox.classList.remove('hidden');
+        playSound('answer');
+        stopTimer();
+      }
+    }
+
+    // =========================================================================
+    // إدارة مؤقت الـ 30 ثانية
+    // =========================================================================
+    function resetQuestionTimer() {
+      stopTimer();
+      timeLeft = QUESTION_DURATION;
+      isTimerPaused = false;
+      document.getElementById('pause-timer-btn').textContent = 'إيقاف مؤقت';
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (!isTimerPaused) {
+          timeLeft--;
+          updateTimerUI();
+
+          if (timeLeft <= 5 && timeLeft > 0) {
+            playSound('tick');
+          }
+
+          if (timeLeft <= 0) {
+            stopTimer();
+            playSound('timeout');
+            showToast('انتهى وقت السؤال');
+          }
+        }
+      }, 1000);
+    }
+
+    function togglePauseTimer() {
+      isTimerPaused = !isTimerPaused;
+      const btn = document.getElementById('pause-timer-btn');
+      btn.textContent = isTimerPaused ? 'استئناف' : 'إيقاف مؤقت';
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const secEl = document.getElementById('timer-seconds');
+      const barEl = document.getElementById('timer-progress-bar');
+      secEl.textContent = Math.max(0, timeLeft);
+
+      const percent = (Math.max(0, timeLeft) / QUESTION_DURATION) * 100;
+      barEl.style.width = `${percent}%`;
+
+      if (timeLeft <= 7) {
+        barEl.style.backgroundColor = '#D96B27';
+      } else {
+        barEl.style.backgroundColor = '#314E47';
+      }
+    }
+
+    // =========================================================================
+    // فقاعات اللاعبين التفاعلية أسفل الشاشة
+    // =========================================================================
+    function renderPlayerBubbles() {
+      const container = document.getElementById('player-bubbles-container');
+      container.innerHTML = '';
+
+      players.forEach((player, index) => {
+        const bubble = document.createElement('div');
+        bubble.id = `player-bubble-${index}`;
+        bubble.style.backgroundColor = player.color.bg;
+        bubble.style.borderColor = player.color.border;
+        bubble.className = 'relative flex items-center gap-3 px-5 py-3 rounded-full border-4 shadow-md cursor-pointer transition-transform hover:scale-105 active:scale-95';
+
+        bubble.onclick = () => addPoint(index);
+
+        bubble.innerHTML = `
+          <div class="flex flex-col text-right pr-1">
+            <span class="text-lg sm:text-xl font-bold text-black leading-tight">${escapeHTML(player.name)}</span>
+            <span class="text-xs font-bold text-black opacity-70">إضافة نقطة</span>
+          </div>
+          <div id="player-score-${index}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#314E47] text-white text-xl sm:text-2xl font-bold flex items-center justify-center shadow-inner">
+            ${player.score}
+          </div>
+          <button
+            type="button"
+            onclick="event.stopPropagation(); subtractPoint(${index});"
+            class="w-7 h-7 rounded-full bg-white/90 hover:bg-[#D96B27] hover:text-white text-black font-bold text-sm border border-black/20 flex items-center justify-center transition cursor-pointer"
+          >-</button>
+        `;
+        container.appendChild(bubble);
+      });
+    }
+
+    function addPoint(index) {
+      players[index].score += 1;
+      updatePlayerBubbleScore(index);
+      playSound('point');
+    }
+
+    function subtractPoint(index) {
+      if (players[index].score > 0) {
+        players[index].score -= 1;
+        updatePlayerBubbleScore(index);
+      }
+    }
+
+    function updatePlayerBubbleScore(index) {
+      const scoreEl = document.getElementById(`player-score-${index}`);
+      const bubbleEl = document.getElementById(`player-bubble-${index}`);
+      scoreEl.textContent = players[index].score;
+
+      bubbleEl.classList.remove('score-pop');
+      void bubbleEl.offsetWidth;
+      bubbleEl.classList.add('score-pop');
+    }
+
+    // =========================================================================
+    // شاشة التتويج والاحتفال بالفائز
+    // =========================================================================
+    function endGameAndCrown() {
+      stopTimer();
+
+      document.getElementById('welcome-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('game-header-controls').classList.add('hidden');
+      document.getElementById('winner-screen').classList.remove('hidden');
+
+      const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+      const topScore = sortedPlayers[0].score;
+      const winners = sortedPlayers.filter(p => p.score === topScore);
+
+      const titleLabel = document.getElementById('winner-title-label');
+      const namesDisplay = document.getElementById('winner-names-display');
+      const scoreDisplay = document.getElementById('winner-score-display');
+
+      if (winners.length > 1) {
+        titleLabel.textContent = 'تعادل في الصدارة - أبطال المسابقة';
+        namesDisplay.textContent = winners.map(w => w.name).join(' و ');
+      } else {
+        titleLabel.textContent = 'بطل المسابقة والمتوج بالمركز الأول';
+        namesDisplay.textContent = winners[0].name;
+      }
+      scoreDisplay.textContent = `${topScore} نقطة`;
+
+      const leaderboard = document.getElementById('leaderboard-list');
+      leaderboard.innerHTML = '';
+      sortedPlayers.forEach((p, idx) => {
+        const isWinner = p.score === topScore;
+        const item = document.createElement('div');
+        item.className = `flex items-center justify-between px-5 py-3 rounded-2xl border-2 ${
+          isWinner ? 'bg-[#FFF4E6] border-[#D96B27]' : 'bg-[#F7F3EE] border-[#E6DDD0]'
+        }`;
+        item.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#314E47] text-white text-sm font-bold">المركز ${idx + 1}</span>
+            <span class="text-xl font-bold text-black">${escapeHTML(p.name)}</span>
+          </div>
+          <span class="px-4 py-1 rounded-full bg-[#314E47] text-white font-bold text-lg">${p.score}</span>
+        `;
+        leaderboard.appendChild(item);
+      });
+
+      playSound('win');
+      launchConfetti();
+    }
+
+    function resetToSetup() {
+      stopConfetti();
+      openSetupScreen();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    // =========================================================================
+    // تأثيرات القصاصات الاحتفالية (Confetti) بألوان الثيم بدون إيموجيز
+    // =========================================================================
+    let confettiAnimationId = null;
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#D96B27', '#314E47', '#618982', '#E8B931', '#F7D3BA', '#CBE4E9'];
+      const particles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 12 + 6,
+        h: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        angle: Math.random() * 360,
+        spin: Math.random() * 6 - 3
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimationId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimationId) {
+        cancelAnimationFrame(confettiAnimationId);
+        confettiAnimationId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (confettiAnimationId) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    // تهيئة حقول اللاعبين عند تحميل الصفحة
+    window.onload = function () {
+      renderPlayerInputs();
+    };
+  </script>
+</body>
+</html>
