@@ -8,7 +8,6 @@
     :root {
       --bg-cream: #F7F3EE;
       --bg-card: #FFFFFF;
-      --emerald-dark: #314E47;
       --sage-btn: #618982;
       --sage-hover: #4E716B;
       --burnt-orange: #D96B27;
@@ -19,7 +18,8 @@
       --pastel-purple: #DCD3EC;
       --pastel-green: #CFE5D8;
       --ink-black: #000000;
-      --border-soft: #E2DBD2;
+      --muted-gray: #6E6A65;
+      --border-light: #E5DFD7;
     }
 
     * {
@@ -27,7 +27,6 @@
       margin: 0;
       padding: 0;
       font-family: Calibri, "Segoe UI", Tahoma, Arial, sans-serif;
-      color: var(--ink-black);
     }
 
     html, body {
@@ -43,8 +42,8 @@
     .screen {
       display: none;
       min-height: 100vh;
-      padding: 28px 20px 80px;
-      max-width: 1120px;
+      padding: 24px 20px 84px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
@@ -62,12 +61,11 @@
     }
 
     .logo-showcase {
-      background: linear-gradient(145deg, #FFFFFF 0%, #FBF8F4 100%);
-      border: 3px solid var(--emerald-dark);
+      background: linear-gradient(145deg, #FFFFFF 0%, #FAF7F3 100%);
+      border: 1.5px solid var(--border-light);
       border-radius: 32px;
-      padding: 46px 56px;
-      box-shadow: 0 14px 32px rgba(49, 78, 71, 0.12);
-      position: relative;
+      padding: 46px 54px;
+      box-shadow: 0 12px 28px rgba(97, 137, 130, 0.12);
       max-width: 620px;
       width: 100%;
     }
@@ -75,22 +73,22 @@
     .logo-ribbon {
       display: inline-block;
       background-color: var(--pastel-yellow);
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       padding: 6px 20px;
       border-radius: 999px;
       font-size: 1.05rem;
       font-weight: 700;
+      color: var(--ink-black);
       margin-bottom: 16px;
     }
 
     .logo-title {
       font-size: clamp(3.2rem, 8vw, 5rem);
       font-weight: 900;
-      letter-spacing: 0;
       color: var(--ink-black);
       background: linear-gradient(transparent 62%, var(--pastel-peach) 62%);
       display: inline-block;
-      padding: 0 12px 4px;
+      padding: 0 14px 4px;
       margin-bottom: 14px;
     }
 
@@ -101,10 +99,10 @@
     }
 
     .btn {
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 16px;
-      padding: 13px 26px;
-      font-size: 1.12rem;
+      padding: 12px 24px;
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
@@ -118,16 +116,17 @@
 
     .btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
     .btn-start-main {
       background-color: var(--burnt-orange);
+      border-color: var(--burnt-orange);
       font-size: 1.45rem;
       padding: 16px 54px;
       border-radius: 20px;
@@ -156,10 +155,10 @@
     /* 2. شاشة الإعدادات واللاعبين */
     .panel {
       background-color: var(--bg-card);
-      border: 2px solid var(--emerald-dark);
+      border: 1.5px solid var(--border-light);
       border-radius: 24px;
       padding: 28px;
-      box-shadow: 0 10px 26px rgba(49, 78, 71, 0.08);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
       display: flex;
       flex-direction: column;
       gap: 24px;
@@ -171,13 +170,14 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      border-bottom: 2px solid var(--border-soft);
+      border-bottom: 1.5px solid var(--border-light);
       padding-bottom: 16px;
     }
 
     .screen-heading {
       font-size: 2rem;
       font-weight: 800;
+      color: var(--ink-black);
     }
 
     .section-block {
@@ -187,8 +187,9 @@
     }
 
     .section-label {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
+      color: var(--ink-black);
     }
 
     .options-grid {
@@ -199,19 +200,21 @@
 
     .choice-card {
       background-color: var(--bg-cream);
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 16px;
       padding: 14px 16px;
       text-align: center;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 700;
+      color: var(--ink-black);
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .choice-card.selected {
       background-color: var(--pastel-yellow);
-      box-shadow: 0 4px 0 var(--ink-black);
+      border-color: var(--sage-btn);
+      box-shadow: 0 4px 10px rgba(97, 137, 130, 0.14);
       transform: translateY(-2px);
     }
 
@@ -225,9 +228,10 @@
     .count-input {
       width: 110px;
       padding: 10px 14px;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      border: 2px solid var(--ink-black);
+      color: var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 14px;
       background-color: var(--bg-cream);
       text-align: center;
@@ -244,7 +248,8 @@
       padding: 11px 14px;
       font-size: 1.08rem;
       font-weight: 600;
-      border: 2px solid var(--ink-black);
+      color: var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 14px;
       background-color: #FFFFFF;
     }
@@ -255,120 +260,224 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      padding-top: 10px;
-      border-top: 2px solid var(--border-soft);
+      padding-top: 12px;
+      border-top: 1.5px solid var(--border-light);
     }
 
-    /* 3. شاشة اللعب */
+    /* 3. شاشة اللعب الهادئة */
     #game-screen.active {
       justify-content: flex-start;
-      gap: 18px;
-      padding-bottom: 190px;
+      gap: 16px;
+      padding-top: 16px;
+      padding-bottom: 185px;
     }
 
-    .game-top-bar {
+    /* شريط علوي منفصل للعناصر الزرقاء والحمراء العلوية */
+    .top-utility-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
-      background-color: var(--bg-card);
-      border: 2px solid var(--emerald-dark);
-      border-radius: 20px;
-      padding: 14px 20px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border-light);
     }
 
-    .meta-badges {
+    .top-nav-cluster,
+    .top-finish-cluster {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .badge {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 2px solid var(--ink-black);
-      font-weight: 700;
-      font-size: 1rem;
-      background-color: var(--pastel-blue);
+    /* رموز بسيطة بدون بوكسات */
+    .icon-symbol-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-black);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .badge-level {
-      background-color: var(--pastel-yellow);
+    .icon-symbol-btn:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.8);
+      border-color: var(--border-light);
+      transform: translateY(-1px);
     }
 
-    .badge-timer {
-      background-color: var(--pastel-peach);
-      min-width: 120px;
-      text-align: center;
+    .icon-symbol-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-sm {
-      padding: 9px 16px;
-      font-size: 1rem;
+    .finish-quiet-btn {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-light);
       border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .finish-quiet-btn:hover {
+      background-color: var(--pastel-peach);
+      transform: translateY(-1px);
+    }
+
+    /* منطقة المؤقت ورقم السؤال الهادئ */
+    .calm-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 2px 6px;
+    }
+
+    .quiet-question-number {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--muted-gray);
+      background: none;
+      border: none;
+      padding: 0;
+      user-select: none;
+    }
+
+    .timer-bar-wrapper {
+      flex: 1;
+      max-width: 520px;
+      height: 8px;
+      background-color: var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--sage-btn);
+      border-radius: 999px;
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    .timer-bar-wrapper.hidden {
+      visibility: hidden;
+    }
+
+    /* صف بوكس السؤال مع أزرار السابق والتالي على اليمين واليسار */
+    .question-stage-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .side-arrow-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      width: 44px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-black);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .side-arrow-btn:hover:not(:disabled) {
+      background-color: var(--bg-card);
+      border-color: var(--border-light);
+    }
+
+    .side-arrow-btn:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
     }
 
     .question-card {
+      flex: 1;
       background-color: var(--bg-card);
-      border: 2px solid var(--emerald-dark);
+      border: 1.5px solid var(--border-light);
       border-radius: 26px;
-      padding: 30px 28px;
-      box-shadow: 0 10px 24px rgba(49, 78, 71, 0.08);
+      padding: 24px 26px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
-    .question-main-row {
+    .question-top-meta {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 18px;
+      align-items: center;
       flex-wrap: wrap;
-    }
-
-    .question-text {
-      font-size: clamp(1.45rem, 3vw, 2.15rem);
-      font-weight: 800;
-      flex: 1 1 62%;
-    }
-
-    .hint-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
       gap: 10px;
+    }
+
+    .subtle-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted-gray);
+    }
+
+    .subtle-tag-sep {
+      color: var(--border-light);
+    }
+
+    .hint-inline-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .hint-result {
       background-color: var(--pastel-yellow);
-      border: 2px solid var(--ink-black);
-      border-radius: 14px;
-      padding: 10px 18px;
-      font-size: 1.15rem;
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 1.02rem;
       font-weight: 800;
+      color: var(--ink-black);
       display: none;
     }
 
     .hint-result.visible {
-      display: block;
+      display: inline-block;
+    }
+
+    .question-text {
+      font-size: clamp(1.45rem, 3vw, 2.1rem);
+      font-weight: 800;
+      color: var(--ink-black);
+      padding: 4px 0;
     }
 
     .answer-box {
       background-color: var(--pastel-green);
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 18px;
-      padding: 16px 22px;
-      font-size: 1.4rem;
+      padding: 15px 20px;
+      font-size: 1.35rem;
       font-weight: 800;
+      color: var(--ink-black);
       display: none;
     }
 
@@ -376,19 +485,11 @@
       display: block;
     }
 
-    .question-controls {
+    .question-bottom-actions {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 8px;
-    }
-
-    .nav-buttons {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      padding-top: 4px;
     }
 
     /* فقاعات اللاعبين في أسفل الشاشة */
@@ -397,15 +498,15 @@
       bottom: 34px;
       left: 0;
       right: 0;
-      background: rgba(247, 243, 238, 0.96);
-      border-top: 2px solid var(--emerald-dark);
+      background: rgba(247, 243, 238, 0.95);
+      border-top: 1.5px solid var(--border-light);
       padding: 12px 18px;
       z-index: 40;
       backdrop-filter: blur(6px);
     }
 
     .players-bubbles {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       justify-content: center;
@@ -415,7 +516,7 @@
     }
 
     .player-bubble {
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 999px;
       padding: 10px 20px;
       cursor: pointer;
@@ -424,13 +525,15 @@
       gap: 10px;
       font-size: 1.12rem;
       font-weight: 800;
+      color: var(--ink-black);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
       user-select: none;
     }
 
     .player-bubble:hover {
       transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
     }
 
     .player-bubble:active {
@@ -439,27 +542,29 @@
 
     .score-pill {
       background-color: #FFFFFF;
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 999px;
       padding: 2px 10px;
       font-size: 1rem;
       font-weight: 800;
+      color: var(--ink-black);
     }
 
     /* لافتة التحفيز للمتأخر بـ 10 نقاط أو أكثر */
     .comeback-banner {
       position: fixed;
-      top: 24px;
+      top: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background-color: var(--pastel-yellow);
-      border: 3px solid var(--burnt-orange);
+      border: 2px solid var(--burnt-orange);
       border-radius: 24px;
       padding: 18px 30px;
       font-size: clamp(1.25rem, 2.5vw, 1.75rem);
       font-weight: 900;
+      color: var(--ink-black);
       text-align: center;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
       z-index: 90;
       opacity: 0;
       pointer-events: none;
@@ -482,12 +587,12 @@
 
     .winner-stage {
       background-color: var(--bg-card);
-      border: 3px solid var(--emerald-dark);
+      border: 1.5px solid var(--border-light);
       border-radius: 30px;
       padding: 36px 28px;
       max-width: 780px;
       width: 100%;
-      box-shadow: 0 14px 32px rgba(49, 78, 71, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -498,13 +603,13 @@
 
     .winner-hero-card {
       background-color: var(--pastel-yellow);
-      border: 3px solid var(--ink-black);
+      border: 2px solid var(--burnt-orange);
       border-radius: 28px;
       padding: 28px 40px;
       width: 100%;
       max-width: 520px;
       transform: scale(1.06);
-      box-shadow: 0 12px 24px rgba(217, 107, 39, 0.22);
+      box-shadow: 0 12px 24px rgba(217, 107, 39, 0.18);
       animation: winnerPop 0.6s ease-out;
     }
 
@@ -517,18 +622,21 @@
     .winner-label {
       font-size: 1.2rem;
       font-weight: 800;
+      color: var(--ink-black);
       margin-bottom: 6px;
     }
 
     .winner-name {
       font-size: clamp(2.2rem, 5vw, 3.2rem);
       font-weight: 900;
+      color: var(--ink-black);
       margin-bottom: 8px;
     }
 
     .winner-score {
       font-size: 1.45rem;
       font-weight: 800;
+      color: var(--ink-black);
     }
 
     .standings-list {
@@ -544,11 +652,12 @@
       justify-content: space-between;
       align-items: center;
       background-color: var(--bg-cream);
-      border: 2px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 14px;
       padding: 12px 18px;
       font-size: 1.15rem;
       font-weight: 700;
+      color: var(--ink-black);
     }
 
     .confetti-layer {
@@ -569,7 +678,7 @@
       top: -20px;
       width: 14px;
       height: 14px;
-      border: 1.5px solid var(--ink-black);
+      border: 1px solid rgba(0, 0, 0, 0.15);
       animation: confettiFall linear forwards;
     }
 
@@ -583,7 +692,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.35);
       display: none;
       align-items: center;
       justify-content: center;
@@ -597,13 +706,13 @@
 
     .modal-box {
       background-color: var(--bg-card);
-      border: 3px solid var(--ink-black);
+      border: 1.5px solid var(--border-light);
       border-radius: 24px;
       padding: 28px;
       max-width: 460px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18);
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -612,11 +721,13 @@
     .modal-title {
       font-size: 1.5rem;
       font-weight: 900;
+      color: var(--ink-black);
     }
 
     .modal-message {
       font-size: 1.15rem;
       font-weight: 600;
+      color: var(--ink-black);
     }
 
     .modal-actions {
@@ -664,7 +775,7 @@
     <div class="panel">
       <div class="screen-header">
         <h2 class="screen-heading">إعداد الجولة</h2>
-        <button id="back-to-splash-btn" class="btn btn-secondary btn-sm">العودة للواجهة</button>
+        <button id="back-to-splash-btn" class="btn btn-secondary">العودة للواجهة</button>
       </div>
 
       <div class="section-block">
@@ -701,45 +812,93 @@
     </div>
   </section>
 
-  <!-- 3. شاشة اللعب -->
+  <!-- 3. شاشة اللعب الهادئة -->
   <section id="game-screen" class="screen">
-    <div class="game-top-bar">
-      <div class="meta-badges">
-        <span id="q-counter-badge" class="badge">سؤال 1</span>
-        <span id="q-level-badge" class="badge badge-level">المستوى: عشوائي</span>
-        <span id="q-category-badge" class="badge">التصنيف</span>
-        <span id="q-timer-badge" class="badge badge-timer">45 ثانية</span>
+    <!-- شريط علوي منفصل: علامات الخروج والصفحة الرئيسية وإعادة القيم + زر التتويج -->
+    <div class="top-utility-strip">
+      <div class="top-nav-cluster">
+        <button id="exit-game-btn" class="icon-symbol-btn" title="الخروج من القيم" aria-label="الخروج من القيم">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <button id="home-from-game-btn" class="icon-symbol-btn" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+        </button>
+
+        <button id="restart-game-btn" class="icon-symbol-btn" title="إعادة القيم" aria-label="إعادة القيم">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
       </div>
 
-      <div class="top-actions">
-        <button id="restart-game-btn" class="btn btn-accent btn-sm">إعادة القيم</button>
-        <button id="home-from-game-btn" class="btn btn-secondary btn-sm">الصفحة الرئيسية</button>
-        <button id="exit-game-btn" class="btn btn-peach btn-sm">الخروج من القيم</button>
+      <div class="top-finish-cluster">
+        <button id="finish-game-btn" class="finish-quiet-btn" title="إنهاء وتتويج الفائز">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span>تتويج الفائز</span>
+        </button>
       </div>
     </div>
 
-    <div class="question-card">
-      <div class="question-main-row">
+    <!-- رقم السؤال فقط بلون رمادي هادئ بدون بوكس + شريط المؤقت -->
+    <div class="calm-status-row">
+      <span id="q-number-quiet" class="quiet-question-number">1</span>
+      <div id="timer-bar-wrapper" class="timer-bar-wrapper">
+        <div id="timer-bar-fill" class="timer-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- بوكس السؤال وبينهما علامة السؤال السابق على اليمين وعلامة السؤال التالي على اليسار -->
+    <div class="question-stage-row">
+      <button id="prev-question-btn" class="side-arrow-btn" title="السؤال السابق" aria-label="السؤال السابق">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+
+      <div class="question-card">
+        <div class="question-top-meta">
+          <div class="subtle-tags">
+            <span id="q-category-subtle"></span>
+            <span class="subtle-tag-sep">|</span>
+            <span id="q-level-subtle"></span>
+          </div>
+
+          <div class="hint-inline-group">
+            <button id="hint-btn" class="btn btn-accent" style="padding:8px 18px;font-size:1rem;border-radius:12px;">مساعدة</button>
+            <div id="hint-display" class="hint-result"></div>
+          </div>
+        </div>
+
         <div id="question-text" class="question-text"></div>
-        <div class="hint-box">
-          <button id="hint-btn" class="btn btn-accent">مساعدة</button>
-          <div id="hint-display" class="hint-result"></div>
-        </div>
-      </div>
 
-      <div id="answer-display" class="answer-box"></div>
+        <div id="answer-display" class="answer-box"></div>
 
-      <div class="question-controls">
-        <div class="nav-buttons">
-          <button id="prev-question-btn" class="btn btn-secondary">السؤال السابق</button>
+        <div class="question-bottom-actions">
           <button id="reveal-answer-btn" class="btn btn-primary">إظهار الإجابة</button>
-          <button id="next-question-btn" class="btn">السؤال التالي</button>
         </div>
-
-        <button id="finish-game-btn" class="btn btn-peach">إنهاء وتتويج الفائز</button>
       </div>
+
+      <button id="next-question-btn" class="side-arrow-btn" title="السؤال التالي" aria-label="السؤال التالي">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
     </div>
 
+    <!-- فقاعات اللاعبين في أسفل الشاشة -->
     <div class="players-dock">
       <div id="players-bubbles-container" class="players-bubbles"></div>
     </div>
@@ -782,7 +941,7 @@
   <script>
     // قاعدة الأسئلة والأجوبة بعد المراجعة والتدقيق الإملائي (دون تكرار)
     const QUESTIONS_BANK = [
-      // سهل (1 - 376)
+      // سهل
       { letter: "ا", category: "تاريخ", question: "حضارة إسلامية قامت في شبه الجزيرة الأيبيرية", answer: "الأندلس", level: "سهل" },
       { letter: "ا", category: "إسلاميات", question: "من أحق الناس بالإمامة؟", answer: "أقرأهم لكتاب الله", level: "سهل" },
       { letter: "ا", category: "تاريخ", question: "مؤسس علم الاجتماع ومن أشهر كتبه \"العبر\"", answer: "ابن خلدون", level: "سهل" },
@@ -1158,7 +1317,7 @@
       { letter: "ي", category: "ثقافة عامة", question: "قارب صغير يستخدم للاسترخاء والترويح", answer: "يخت", level: "سهل" },
       { letter: "ي", category: "جغرافيا", question: "الجزء من القشرة الأرضية الذي لا يغطيه الماء", answer: "يابسة", level: "سهل" },
 
-      // متوسط (377 - 644 بعد تعديل الحروف والملاحظات)
+      // متوسط
       { letter: "ا", category: "تاريخ", question: "المدينة التي أمر موسى بني إسرائيل بفتحها", answer: "إيلياء", level: "متوسط" },
       { letter: "ا", category: "إسلاميات", question: "فرقة إسلامية تؤول الصفات وليست بكافرة", answer: "أشاعرة", level: "متوسط" },
       { letter: "ا", category: "تاريخ", question: "عالم رياضيات يوناني ولد في سيراكيوز", answer: "أرخميدس", level: "متوسط" },
@@ -1427,7 +1586,7 @@
       { letter: "ي", category: "لغة وأدب", question: "اسم بنت فارسي يعني القدرة والشجاعة", answer: "يارا", level: "متوسط" },
       { letter: "ي", category: "جغرافيا", question: "عاصمة دولة الكاميرون", answer: "ياوندي", level: "متوسط" },
 
-      // صعب (645 - 662 بعد حذف السؤال المختلف)
+      // صعب
       { letter: "ع", category: "علوم", question: "ماذا يسمى ذكر الضفدع؟", answer: "العلجوم", level: "صعب" },
       { letter: "ع", category: "لغة وأدب", question: "يطلق على المرأة المتحببة إلى زوجها", answer: "عروب", level: "صعب" },
       { letter: "ع", category: "لغة وأدب", question: "علم يعرف به صحيح أوزان الشعر العربي من فاسدها", answer: "العروض", level: "صعب" },
@@ -1470,7 +1629,6 @@
       pendingConfirmAction: null
     };
 
-    // عناصر الواجهة
     const screens = {
       splash: document.getElementById("splash-screen"),
       setup: document.getElementById("setup-screen"),
@@ -1487,10 +1645,11 @@
     const poolInfo = document.getElementById("pool-info");
     const startGameBtn = document.getElementById("start-game-btn");
 
-    const qCounterBadge = document.getElementById("q-counter-badge");
-    const qLevelBadge = document.getElementById("q-level-badge");
-    const qCategoryBadge = document.getElementById("q-category-badge");
-    const qTimerBadge = document.getElementById("q-timer-badge");
+    const qNumberQuiet = document.getElementById("q-number-quiet");
+    const timerBarWrapper = document.getElementById("timer-bar-wrapper");
+    const timerBarFill = document.getElementById("timer-bar-fill");
+    const qCategorySubtle = document.getElementById("q-category-subtle");
+    const qLevelSubtle = document.getElementById("q-level-subtle");
     const questionText = document.getElementById("question-text");
     const hintBtn = document.getElementById("hint-btn");
     const hintDisplay = document.getElementById("hint-display");
@@ -1653,19 +1812,30 @@
       }
     }
 
+    function updateTimerBarVisual() {
+      const ratio = Math.max(0, state.timeLeft / TIMER_SECONDS);
+      timerBarFill.style.width = `${ratio * 100}%`;
+      if (ratio <= 0.25) {
+        timerBarFill.style.backgroundColor = "var(--burnt-orange)";
+      } else {
+        timerBarFill.style.backgroundColor = "var(--sage-btn)";
+      }
+    }
+
     function startTimer() {
       stopTimer();
       if (state.timerMode !== "with") {
-        qTimerBadge.textContent = "بدون مؤقت";
+        timerBarWrapper.classList.add("hidden");
         return;
       }
 
+      timerBarWrapper.classList.remove("hidden");
       state.timeLeft = TIMER_SECONDS;
-      qTimerBadge.textContent = `${state.timeLeft} ثانية`;
+      updateTimerBarVisual();
 
       state.timerInterval = setInterval(() => {
         state.timeLeft -= 1;
-        qTimerBadge.textContent = `${Math.max(0, state.timeLeft)} ثانية`;
+        updateTimerBarVisual();
 
         if (state.timeLeft <= 0) {
           stopTimer();
@@ -1685,9 +1855,9 @@
       const q = state.questionPool[state.currentIndex];
       if (!q) return;
 
-      qCounterBadge.textContent = `سؤال ${state.currentIndex + 1} من ${state.questionPool.length}`;
-      qLevelBadge.textContent = `المستوى: ${q.level}`;
-      qCategoryBadge.textContent = `التصنيف: ${q.category}`;
+      qNumberQuiet.textContent = `${state.currentIndex + 1}`;
+      qCategorySubtle.textContent = q.category;
+      qLevelSubtle.textContent = q.level;
       questionText.textContent = q.question;
 
       hintDisplay.textContent = "";
@@ -1774,7 +1944,6 @@
       });
     }
 
-    // أزرار التحكم مع رسائل التأكيد
     restartGameBtn.addEventListener("click", () => {
       openConfirmModal(
         "تأكيد إعادة القيم",
